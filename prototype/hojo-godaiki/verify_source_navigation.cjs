@@ -4,6 +4,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
+const { recorder, observeDocuments, observePage } = require("../navigation_trace.cjs");
 
 const HERE = __dirname;
 const expectedIds = Array.from({ length: 19 }, (_, n) => `HG-${String(n + 1).padStart(4, "0")}`);
@@ -12,7 +13,12 @@ function assert(value, message) {
   if (!value) throw new Error(message);
 }
 
-async function checkOne(viewer, record) {
+const documentKey = href => {
+  const url = new URL(href);
+  return url.origin + decodeURIComponent(url.pathname) + url.search;
+};
+
+async function checkOne(viewer, record, trace, popupTimeoutMs, sourceOrigin) {
   const link = viewer.locator(`article[id="${record.id}"] a`, { hasText: "Wikisource原節を読む" });
   assert((await link.count()) === 1, `${record.id}: missing/duplicated viewer link`);
   const href = await link.getAttribute("href");
@@ -21,25 +27,36 @@ async function checkOne(viewer, record) {
 
   const desired = new URL(expected);
   const fragment = decodeURIComponent(desired.hash.substring(1));
-  assert(desired.hostname === "ja.wikisource.org" && fragment.length > 0,
+  assert(desired.origin === sourceOrigin && fragment.length > 0,
     `${record.id}: invalid source domain/fragment`);
 
-  const responses = [];
   const context = viewer.context();
-  const onResponse = response => {
-    const req = response.request();
-    if (req.isNavigationRequest() && req.resourceType() === "document") {
-      responses.push(response);
-    }
+  const { observe } = trace;
+  const docs = observeDocuments(context, observe);
+  const popups = new Set();
+  const onPopup = page => {
+    popups.add(page);
+    observe("popup-created", { actualUrl: page.url(), popupNumber: popups.size });
+    observePage(page, observe);
   };
-  context.on("response", onResponse);
+  viewer.on("popup", onPopup);
   let popup;
   try {
-    [popup] = await Promise.all([
-    viewer.waitForEvent("popup", { timeout: 20000 }),
-    link.click()
-    ]);
+    const expectedPopup = viewer.waitForEvent("popup", { timeout: popupTimeoutMs });
+    observe("click-started", { href, expectedFragment: fragment });
+    const click = link.click({ timeout: popupTimeoutMs }).then(
+      () => observe("click-finished", { outcome: "SUCCESS" }),
+      error => { observe("click-finished", { outcome: "FAIL", error: error.message }); throw error; }
+    );
+    [popup] = await Promise.all([expectedPopup, click]);
+    assert(await popup.opener() === viewer && popup.context() === context,
+      `${record.id}: popup is not owned by this operation`);
     await popup.waitForLoadState("domcontentloaded", { timeout: 30000 });
+    observe("domcontentloaded-observed", { actualUrl: popup.url() });
+    assert(documentKey(popup.url()) === documentKey(expected),
+      `${record.id}: popup did not land at requested Wikisource volume`);
+    assert(decodeURIComponent(new URL(popup.url()).hash.substring(1)) === fragment,
+      `${record.id}: popup lost/changed hash`);
     await popup.waitForFunction(({ fragment, chapter }) => {
       const target = document.getElementById(fragment);
       if (!target) return false;
@@ -68,18 +85,17 @@ async function checkOne(viewer, record) {
         targetFound: Boolean(target), targetY: target?.getBoundingClientRect().top,
         viewportHeight: innerHeight, scrollY };
     }, fragment);
-    const actual = new URL(state.href);
-    assert(actual.origin === desired.origin && decodeURIComponent(actual.pathname) === decodeURIComponent(desired.pathname),
-      `${record.id}: popup did not land at requested Wikisource volume`);
-    const matching = responses.findLast(response => {
-      const url = new URL(response.url());
-      return url.origin === actual.origin && decodeURIComponent(url.pathname) === decodeURIComponent(actual.pathname);
-    });
-    assert(matching && matching.ok(), `${record.id}: missing/non-success document response`);
-    state.status = matching.status();
-    state.documentURL = matching.url();
-    assert(decodeURIComponent(new URL(state.href).hash.substring(1)) === fragment,
-      `${record.id}: popup lost/changed hash`);
+    assert(documentKey(state.href) === documentKey(expected) &&
+      decodeURIComponent(new URL(state.href).hash.substring(1)) === fragment,
+      `${record.id}: popup final URL does not match selected article`);
+    const matching = docs.requestsFor(popup).filter(row => documentKey(row.url) === documentKey(expected));
+    assert(popups.size === 1, `${record.id}: ambiguous popup count ${popups.size}`);
+    assert(matching.length === 1 && matching[0].status >= 200 && matching[0].status < 300,
+      `${record.id}: missing, ambiguous or non-success correlated document response`);
+    state.status = matching[0].status;
+    state.documentURL = matching[0].url;
+    state.documentRequestId = matching[0].requestId;
+    observe("expected-section-observed", { ...state, chapter: record.chapter });
     console.log(`PASS ${record.id} ${record.chapter}: ${JSON.stringify(state)}`);
   } catch (error) {
     const state = await (popup ? popup.evaluate(() => ({
@@ -100,8 +116,39 @@ async function checkOne(viewer, record) {
     })) : Promise.resolve({ popup: "NOT_OBSERVED" })).catch(e => ({diagnosticError: String(e)}));
     throw new Error(`${record.id}: real click/section-position verification FAILED: ${error.message}; ${JSON.stringify(state)}`);
   } finally {
-    context.off("response", onResponse);
-    await popup?.close();
+    trace.documentRequests = popup ? docs.requestsFor(popup) : [];
+    if (!popups.size) observe("popup-not-observed");
+    viewer.off("popup", onPopup);
+    // Keep document observation enabled through context close for shutdown.
+    trace.detachDocuments = docs.detach;
+  }
+}
+
+// A failure or late popup cannot bleed into the next section: each actual
+// click has its own opener, popup and exclusive browser context.
+async function checkRecord(browser, record, {
+  setup = viewer => viewer.goto(pathToFileURL(path.join(HERE, "index.html")).href),
+  popupTimeoutMs = 20000,
+  sourceOrigin = "https://ja.wikisource.org",
+  log = trace => console.log("OBSERVATION " + JSON.stringify(trace))
+} = {}) {
+  const trace = recorder(record.id);
+  const context = await browser.newContext({ viewport: { width: 1280, height: 780 } });
+  try {
+    const viewer = await context.newPage();
+    await setup(viewer);
+    await checkOne(viewer, record, trace, popupTimeoutMs, sourceOrigin);
+    trace.outcome = "PASS";
+  } catch (error) {
+    trace.outcome = "FAIL";
+    trace.observe("operation-error", { error: error.message });
+    throw error;
+  } finally {
+    await context.close();
+    trace.detachDocuments?.();
+    trace.observe("operation-context-closed");
+    const { operation, events, documentRequests = [], outcome } = trace;
+    log({ operation, events, documentRequests, outcome });
   }
 }
 
@@ -147,11 +194,7 @@ async function main() {
   const browser = await chromium.launch({headless: true});
   let summary;
   try {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 780 } });
-    const viewer = await context.newPage();
-    await viewer.goto(pathToFileURL(path.join(HERE, "index.html")).href);
-    summary = await checkSections(records, onlyId, record => checkOne(viewer, record));
-    await context.close();
+    summary = await checkSections(records, onlyId, record => checkRecord(browser, record));
   } finally {
     await browser.close();
   }
@@ -162,4 +205,4 @@ if (require.main === module) {
   main().catch(error => { console.error(error.stack || error); process.exitCode = 1; });
 }
 
-module.exports = { selectRecords, checkSections };
+module.exports = { selectRecords, checkSections, checkRecord };

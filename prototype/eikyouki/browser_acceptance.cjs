@@ -1,5 +1,6 @@
 /* Real engines against local HTTP; no external hosting or source-site navigation. */
 const {chromium,webkit}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {recorder, observeDocuments, observePage}=require('../navigation_trace.cjs');
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),crypto=require('node:crypto'),cp=require('node:child_process'),assert=require('node:assert/strict');
 const out=path.resolve(process.argv[2]||'evidence/browser');fs.mkdirSync(out,{recursive:true});
 const html=fs.readFileSync(path.join(__dirname,'index.html'));
@@ -18,8 +19,65 @@ async function main(){
    const context=await browser.newContext({viewport:{width,height:1000},reducedMotion:motion,acceptDownloads:true});const p=await context.newPage();
    p.on('pageerror',e=>c.pageerrors.push({time:new Date().toISOString(),message:e.message}));p.on('console',m=>{if(m.type()==='error')c.consoleErrors.push(m.text())});
    const check=(name,actual,expectedValue)=>{assert.deepEqual(actual,expectedValue,name);c.checks.push({name,actual,expected:expectedValue})};
+   let activeReference;
+   const observeReference=async(operation, ref, task)=>{
+    const trace=recorder(operation);
+    const {observe}=trace;
+    const report={operation,events:trace.events,applicationInitialization:"UNKNOWN"};
+    activeReference={ref, report, observe};
+    (c.referenceNavigations??=[]).push(report);
+    observe('popup-not-applicable',{reason:'same-tab reference'});
+    const detachPage=observePage(p,observe);
+    const docs=observeDocuments(context,observe);
+    const trackedClick=(target, expectedId)=>{
+     observe('click-started',{expectedId,actualUrl:p.url()});
+     return target.click().then(
+      ()=>observe('click-finished',{outcome:'SUCCESS',actualUrl:p.url()}),
+      error=>{observe('click-finished',{outcome:'FAIL',error:error.message});throw error;}
+     );
+    };
+    try{
+     await task(observe,trackedClick);
+     report.outcome='PASS';
+    }catch(e){
+     report.outcome='FAIL';
+     observe('operation-error',{actualUrl:p.url(),error:e.message});
+     // Passive bounded snapshot after FAIL, never a retry or success conversion.
+     let timer;
+     const late=await Promise.race([
+      p.evaluate(()=>({href:location.href,readyState:document.readyState,
+       visibleIds:[...document.querySelectorAll('.article .topline')].map(x=>x.textContent.match(/EK-\d{4}/)?.[0]??null),
+      })).catch(error=>({error:error.message})),
+      new Promise(resolve=>{timer=setTimeout(()=>resolve({status:'NOT_OBSERVED'}),250)}),
+     ]);
+     clearTimeout(timer);
+     observe('post-failure-dom-observation',late);
+     throw e;
+    }finally{
+     activeReference=undefined;
+     report.documentRequests=docs.requestsFor(p);
+     docs.detach();detachPage();
+    }
+   };
    try{
     await p.exposeFunction('recordInput',e=>c.inputEvents.push(e));await p.addInitScript(()=>{for(const type of ['keydown','keyup','click','input','change','focusin'])document.addEventListener(type,e=>window.recordInput({type,key:e.key||null,trusted:e.isTrusted,target:e.target.id||e.target.tagName,time:performance.now()}),true)});
+    await p.exposeFunction('recordAtlasRenderProxy', event=>{
+     if(activeReference?.ref!==event.ref)return;
+     activeReference.report.applicationInitialization='RENDER_PROXY_OBSERVED';
+     activeReference.observe('render-proxy-observed',event);
+    });
+    await p.addInitScript(()=>{
+     const ref=new URL(location.href).searchParams.get('ref');
+     if(ref!=='EK-0130' && ref!=='EK-0120')return;
+     const monitor=new MutationObserver(()=>{
+      if(!document.querySelector('.article .topline') || !document.querySelector('#total')?.textContent.trim())return;
+      monitor.disconnect();
+      // First rendered list marker, not a product-defined completion signal.
+      window.recordAtlasRenderProxy({ref,href:location.href,readyState:document.readyState,
+       documentTimeOriginMs:performance.timeOrigin,documentElapsedMs:performance.now()}).catch(()=>{});
+     });
+     monitor.observe(document,{childList:true,subtree:true});
+    });
     await p.goto(url);check('192 articles',await p.locator('.article').count(),192);check('total KPI',await p.locator('#total').innerText(),'192');check('chapter KPI',await p.locator('.stat b').nth(1).innerText(),'20');check('target year KPI',await p.locator('.stat b').nth(2).innerText(),'1436–1488');check('intro count', (await p.locator('.intro').innerText()).includes('この192件'),true);
     check('chronological order actual display',await ids(p),expected);
     await p.screenshot({path:path.join(out,`${name}-${width}-${motion}-date.png`),fullPage:false});
@@ -62,7 +120,14 @@ async function main(){
     await p.locator('#chapter').selectOption('kyoto_battle');check('batch13 chapter',await ids(p),['EK-0130','EK-0131']);await p.locator('#chapter').selectOption('all');
     await p.locator('#search').fill('其由来を伝聞くに');check('batch13 hearsay search',await ids(p),['EK-0131']);
     await p.goto(url+'#EK-0131');check('batch13 direct fragment opens',await p.locator('#EK-0131').getAttribute('open'),'');check('batch13 hearsay summary',(await p.locator('#EK-0131').innerText()).includes('伝聞として'),true);
-    await p.locator('.narrative-reference').filter({hasText:'EK-0130'}).click();check('batch13 reference opens opening',await ids(p),['EK-0130']);check('batch13 reference fragment',new URL(p.url()).hash,'#EK-0130');await p.reload();check('batch13 fragment reload',await p.locator('#EK-0130').getAttribute('open'),'');
+    await observeReference('batch13 EK-0131 → EK-0130 opening','EK-0130',async(observe,click)=>{
+     await click(p.locator('.narrative-reference').filter({hasText:'EK-0130'}),'EK-0130');
+     const visibleIds=await ids(p);
+     observe('expected-id-check-observed',{expectedId:'EK-0130',visibleIds,actualUrl:p.url()});
+     check('batch13 reference opens opening',visibleIds,['EK-0130']);
+     check('batch13 reference fragment',new URL(p.url()).hash,'#EK-0130');
+    });
+    await p.reload();check('batch13 fragment reload',await p.locator('#EK-0130').getAttribute('open'),'');
     await p.locator('#search').fill('');await p.locator('#year').selectOption('1471');check('batch14 year3 original date',await ids(p),['EK-0132']);await p.locator('#year').selectOption('1477');check('batch14 year9 original date',await ids(p),['EK-0134']);await p.locator('#year').selectOption('all');
      await p.locator('#chapter').selectOption('koga_castle');check('batch14 chapter chronological order',await ids(p),['EK-0132','EK-0134','EK-0133','EK-0135','EK-0136','EK-0137','EK-0138']);await p.locator('#chapter').selectOption('all');
      await p.locator('#search').fill('菩提樹');check('batch14 legend search',await ids(p),['EK-0138']);await p.goto(url+'#EK-0138');check('batch14 fragment opens',await p.locator('#EK-0138').getAttribute('open'),'');await p.reload();check('batch14 fragment reloads',await p.locator('#EK-0138').getAttribute('open'),'');
@@ -94,13 +159,22 @@ async function main(){
     await p.locator('#search').fill('分限に応じた忠節');check('clause summary search',await ids(p),['EK-0120']);
     const docDownloadEvent=p.waitForEvent('download');await p.locator('#export').click();const docDownload=await docDownloadEvent;const docFile=path.join(out,`${name}-${width}-${motion}-document-download.json`);await docDownload.saveAs(docFile);check('document export includes 5 clauses',JSON.parse(fs.readFileSync(docFile,'utf8')).document_structures,[doc]);
     await p.locator('#search').fill('定政');check('person-name search includes new evaluation',(await ids(p)).includes('EK-0126'),true);
-    await p.goto(url+'#EK-0119');
-    await Promise.all([
-      p.waitForURL(u=>u.searchParams.get('ref')==='EK-0120'&&u.hash==='#EK-0120',{waitUntil:'domcontentloaded'}),
-      p.locator('.narrative-reference').filter({hasText:'EK-0120'}).click(),
-    ]);
-    check('quote reference opens independent document',await ids(p),['EK-0120']);
-    check('quote reference document open',await p.locator('#EK-0120').getAttribute('open'),'');
+    await observeReference('EK-0119 → EK-0120 quote reference','EK-0120',async(observe,click)=>{
+     observe('origin-navigation-started',{expectedUrl:url+'#EK-0119'});
+     await p.goto(url+'#EK-0119');
+     observe('origin-navigation-finished',{actualUrl:p.url()});
+     await Promise.all([
+       p.waitForURL(u=>u.searchParams.get('ref')==='EK-0120'&&u.hash==='#EK-0120',{waitUntil:'domcontentloaded'}),
+       click(p.locator('.narrative-reference').filter({hasText:'EK-0120'}),'EK-0120'),
+     ]);
+     observe('domcontentloaded-observed',{actualUrl:p.url()});
+     const visibleIds=await ids(p);
+     observe('expected-id-check-observed',{expectedId:'EK-0120',visibleIds,actualUrl:p.url()});
+     check('quote reference opens independent document',visibleIds,['EK-0120']);
+     const open=await p.locator('#EK-0120').getAttribute('open');
+     observe('expected-detail-observed',{expectedId:'EK-0120',open});
+     check('quote reference document open',open,'');
+    });
     await p.locator('#search').fill('EK-0057');await p.locator('.article summary').click();await p.locator('.related-link').filter({hasText:'EK-0058'}).click();check('related separate Koga article',await ids(p),['EK-0058']);check('related detail opens',await p.locator('.article').getAttribute('open'),'');
     await p.locator('#search').fill('');
     await p.locator('#year').selectOption('1437');check('year filter',await ids(p),records.filter(r=>r.western_year===1437).map(r=>r.id));
