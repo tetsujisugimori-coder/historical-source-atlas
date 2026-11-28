@@ -6,7 +6,7 @@ const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 
 const HERE = __dirname;
-const expectedIds = Array.from({ length: 12 }, (_, n) => `HG-${String(n + 1).padStart(4, "0")}`);
+const expectedIds = Array.from({ length: 19 }, (_, n) => `HG-${String(n + 1).padStart(4, "0")}`);
 
 function assert(value, message) {
   if (!value) throw new Error(message);
@@ -24,11 +24,21 @@ async function checkOne(viewer, record) {
   assert(desired.hostname === "ja.wikisource.org" && fragment.length > 0,
     `${record.id}: invalid source domain/fragment`);
 
-  const [popup] = await Promise.all([
+  const responses = [];
+  const context = viewer.context();
+  const onResponse = response => {
+    const req = response.request();
+    if (req.isNavigationRequest() && req.resourceType() === "document") {
+      responses.push(response);
+    }
+  };
+  context.on("response", onResponse);
+  let popup;
+  try {
+    [popup] = await Promise.all([
     viewer.waitForEvent("popup", { timeout: 20000 }),
     link.click()
-  ]);
-  try {
+    ]);
     await popup.waitForLoadState("domcontentloaded", { timeout: 30000 });
     await popup.waitForFunction(({ fragment, chapter }) => {
       const target = document.getElementById(fragment);
@@ -51,17 +61,28 @@ async function checkOne(viewer, record) {
 
     const state = await popup.evaluate(fragment => {
       const target = document.getElementById(fragment);
-      return { href: location.href, title: document.title, fragment,
+      const permalink = document.querySelector("#t-permalink a")?.href;
+      const revision = permalink ? new URL(permalink).searchParams.get("oldid")
+        || new URL(permalink).pathname.match(/PermanentLink\/(\d+)$/)?.[1] || null : null;
+      return { href: location.href, title: document.title, fragment, revision,
         targetFound: Boolean(target), targetY: target?.getBoundingClientRect().top,
         viewportHeight: innerHeight, scrollY };
     }, fragment);
-    assert(new URL(state.href).hostname === desired.hostname,
-      `${record.id}: popup did not land at Wikisource`);
+    const actual = new URL(state.href);
+    assert(actual.origin === desired.origin && decodeURIComponent(actual.pathname) === decodeURIComponent(desired.pathname),
+      `${record.id}: popup did not land at requested Wikisource volume`);
+    const matching = responses.findLast(response => {
+      const url = new URL(response.url());
+      return url.origin === actual.origin && decodeURIComponent(url.pathname) === decodeURIComponent(actual.pathname);
+    });
+    assert(matching && matching.ok(), `${record.id}: missing/non-success document response`);
+    state.status = matching.status();
+    state.documentURL = matching.url();
     assert(decodeURIComponent(new URL(state.href).hash.substring(1)) === fragment,
       `${record.id}: popup lost/changed hash`);
     console.log(`PASS ${record.id} ${record.chapter}: ${JSON.stringify(state)}`);
   } catch (error) {
-    const state = await popup.evaluate(() => ({
+    const state = await (popup ? popup.evaluate(() => ({
       href: location.href, title: document.title,
       bodyLength: (document.body?.innerText || "").length,
       bodyStart: (document.body?.innerText || "").slice(0, 800),
@@ -76,10 +97,11 @@ async function checkOne(viewer, record) {
           ids: [x.id, ...[...x.querySelectorAll("[id]")].map(n=>n.id)]}))
         .filter(x => /伊豆早雲|関東天文|上杉朝成|旗馬じるし|犬也入道/.test(x.text))
         .slice(0, 20)
-    })).catch(e => ({diagnosticError: String(e)}));
+    })) : Promise.resolve({ popup: "NOT_OBSERVED" })).catch(e => ({diagnosticError: String(e)}));
     throw new Error(`${record.id}: real click/section-position verification FAILED: ${error.message}; ${JSON.stringify(state)}`);
   } finally {
-    await popup.close();
+    context.off("response", onResponse);
+    await popup?.close();
   }
 }
 
