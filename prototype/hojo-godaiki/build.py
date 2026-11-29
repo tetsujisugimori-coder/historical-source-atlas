@@ -17,6 +17,7 @@ WIKISOURCE = "https://ja.wikisource.org"
 VOLUMES = (
     (1, "巻第一", "一", "一二三四五", 217784),
     (2, "巻第二", "二", "一二三四五六七", 214082),
+    (3, "巻第三", "三", "一二三四五六七", 214086),
 )
 # Only these two spellings were checked against the printed pages.
 NDL_SPELLINGS = {
@@ -33,7 +34,7 @@ def validate(hojo, eik, persons):
         raise ValueError("Eikyouki baseline must be 192 ordered articles")
     metadata = hojo["metadata"]
     additional_volumes = metadata.get("additional_volumes", {})
-    if additional_volumes.keys() not in (set(), {"巻第二"}):
+    if additional_volumes.keys() not in (set(), {"巻第二"}, {"巻第二", "巻第三"}):
         raise ValueError("unexpected Hojo volumes")
     sections = []
     for number, volume, ordinal, section_ordinals, revision in VOLUMES:
@@ -154,11 +155,9 @@ def build(destination=DB, hojo=None, persons=None):
         metadata = hojo["metadata"]
         fixed_urls = {
             f"HG-V{number}": source["base_url"]
-            for number, source in (
-                (1, metadata),
-                (2, metadata.get("additional_volumes", {}).get("巻第二")),
-            )
-            if source is not None
+            for number, volume, *_ in VOLUMES
+            if (source := metadata if number == 1
+                else metadata.get("additional_volumes", {}).get(volume)) is not None
         }
         con.execute("""CREATE TABLE article_fixed_sources (
           article_id TEXT PRIMARY KEY REFERENCES articles(article_id),
