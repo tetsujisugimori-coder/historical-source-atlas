@@ -18,7 +18,9 @@ async function waitForFragmentArticle(page, id) {
  await ready.dispose();
 }
 const result={classification:'new execution',started:new Date().toISOString(),head:cp.execFileSync('git',['rev-parse','HEAD'],{cwd:__dirname,encoding:'utf8'}).trim(),tree:cp.execFileSync('git',['rev-parse','HEAD^{tree}'],{cwd:__dirname,encoding:'utf8'}).trim(),inputMethod:'Playwright delivered keyboard/click/selectOption and fill; no physical device claim',dirty:cp.execFileSync('git',['status','--porcelain'],{cwd:__dirname,encoding:'utf8'}).trim(),sourceSha256:crypto.createHash('sha256').update(html).digest('hex'),node:process.version,os:process.platform,cases:[]};
-const server=http.createServer((req,res)=>{if(req.url==='/favicon.ico'){res.writeHead(204);return res.end()}res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(req.url==='/hojo-godaiki/index.html'?hojoHtml:html)});
+const pagesPath='/historical-source-atlas/';
+const hojoPaths=new Set(['/hojo-godaiki/index.html',`${pagesPath}hojo-godaiki/`]);
+const server=http.createServer((req,res)=>{if(req.url==='/favicon.ico'){res.writeHead(204);return res.end()}res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(hojoPaths.has(req.url)?hojoHtml:html)});
 async function main(){
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const url=`http://127.0.0.1:${server.address().port}`;
  try{for(const [name,engine] of Object.entries({chromium,webkit})){
@@ -326,6 +328,21 @@ async function main(){
     } finally {
      await fresh.close();
     }
+    const works=p.getByRole('navigation',{name:'作品目次',exact:true});
+    const eikLink=works.getByRole('link',{name:'永享記',exact:true});
+    const hojoLink=works.getByRole('link',{name:'北条五代記',exact:true});
+    await p.goto(url+pagesPath+'#EK-0131');
+    await waitForFragmentArticle(p,'EK-0131');
+    check('work navigation preserves a direct Eikyouki article',await ids(p),['EK-0131']);
+    check('work navigation marks Eikyouki current',await eikLink.getAttribute('aria-current'),'page');
+    check('work navigation Hojo link is visible',await hojoLink.isVisible(),true);
+    await Promise.all([p.waitForURL(url+pagesPath+'hojo-godaiki/'),hojoLink.click()]);
+    check('work navigation opens Hojo',await p.locator('h1').innerText(),'北条五代記');
+    check('work navigation marks Hojo current',await hojoLink.getAttribute('aria-current'),'page');
+    check('Hojo volume links remain available',await p.getByRole('navigation',{name:'巻目次'}).getByRole('link').count(),3);
+    await Promise.all([p.waitForURL(url+pagesPath),eikLink.click()]);
+    check('work navigation returns to Eikyouki',await p.locator('h1').innerText(),'永享記');
+    check('work navigation returns to the full index',(await ids(p)).length,192);
     check('pageerror',c.pageerrors,[]);check('console errors',c.consoleErrors,[]);c.status='PASS';
    }catch(e){c.status='FAIL';c.error=e.stack;await p.screenshot({path:path.join(out,`${name}-${width}-${motion}-failure.png`),fullPage:false}).catch(()=>{});}
    finally{await context.close()}
