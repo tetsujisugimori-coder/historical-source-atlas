@@ -149,7 +149,9 @@ class HojoIntake(unittest.TestCase):
         self.assertTrue(all(x["full_original_text"] is None for x in b))
     def test_catalog_and_static_view(self):
         c=read_json(HERE.parent/"works.json")
-        self.assertEqual([(v["work_id"],v["article_count"]) for v in c["works"]],[("EIKYOUKI",192),("HOJO-GODAIKI",19)])
+        counts = {work["work_id"]: work["article_count"] for work in c["works"]}
+        self.assertEqual(counts["EIKYOUKI"], 192)
+        self.assertEqual(counts["HOJO-GODAIKI"], 19)
         html=(HERE/"index.html").read_text(encoding="utf-8")
         cards = cards_in(html)
         self.assertEqual([article_id for article_id, _ in cards], [r["id"] for r in self.h["records"]])

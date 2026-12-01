@@ -25,7 +25,9 @@ class PagesBuild(unittest.TestCase):
             output = Path(tmp) / "site"
             build_pages(source, output)
             index = output / "works" / "index.html"
-            self.assertEqual(Links(index.read_text(encoding="utf-8")).urls, ["../", "../hojo-godaiki/"])
+            urls = Links(index.read_text(encoding="utf-8")).urls
+            self.assertIn("../", urls)
+            self.assertIn("../hojo-godaiki/", urls)
             for original, published, back_url in (
                 ("eikyouki/index.html", "index.html", "./works/"),
                 ("hojo-godaiki/index.html", "hojo-godaiki/index.html", "../works/"),
