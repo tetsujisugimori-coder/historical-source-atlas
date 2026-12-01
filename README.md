@@ -79,5 +79,5 @@ python prototype/eikyouki/test_dates.py
 
 - [3巻19記事の簡易閲覧（両作品計211記事）](prototype/hojo-godaiki/index.html)
 - [採録データ・検証手順](prototype/hojo-godaiki/README.md)
-- [作品目録](prototype/works.json)
+- [公開サイトの作品目次](https://tetsujisugimori-coder.github.io/historical-source-atlas/works/)は[作品目録](prototype/works.json)から生成します。新しい作品は閲覧用HTMLを作成し、作品目録の `viewer_path` と `published_slug` に登録すると目次に加わります。
 - 採録台帳 [第1便](docs/hojo-godaiki-intake-batch01.md)・[第2便](docs/hojo-godaiki-intake-batch02.md)・[第3便](docs/hojo-godaiki-intake-batch03.md)

@@ -8,6 +8,7 @@
       "article_count": 192,
       "records_path": "eikyouki/eikyouki_records.json",
       "viewer_path": "eikyouki/index.html",
+      "published_slug": "",
       "status": "仮登録・底本未校訂"
     },
     {
@@ -17,6 +18,7 @@
       "article_count": 19,
       "records_path": "hojo-godaiki/hojo_godaiki_records.json",
       "viewer_path": "hojo-godaiki/index.html",
+      "published_slug": "hojo-godaiki",
       "status": "巻第一〜巻第三を仮登録・本文全文未収録"
     }
   ],
