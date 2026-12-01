@@ -77,9 +77,15 @@ class HojoIntake(unittest.TestCase):
         # Digests fixed from the previous merged tree, not constructed by the builder.
         sha = lambda data: hashlib.sha256(data).hexdigest()
         canonical = lambda data: json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+        eik_html = (EIK / "index.html").read_bytes()
+        # Compare the frozen viewer outside the two new navigation blocks.
+        for block in (rb'<style id="work-navigation-style">[^<]*</style>\n',
+                      rb'<nav class="work-navigation" aria-label="[^"\n]+">\n.*?</nav>\n'):
+            eik_html, removed = re.subn(block, b"", eik_html, flags=re.DOTALL)
+            self.assertEqual(removed, 1)
+        self.assertEqual(sha(eik_html), "1bd38d9a737446c1050bf3f42c59af5bffdf74142122807cafdb75f7b1cb7161")
         for path, expected in (
             (EIK / "eikyouki_records.json", "f0edd8d239587d03ef5157267fc97c6761d14a3de6e8bc5902a7420f030ee9e5"),
-            (EIK / "index.html", "1bd38d9a737446c1050bf3f42c59af5bffdf74142122807cafdb75f7b1cb7161"),
             (PERSONS, "a87ffdce09e689f5504003f33580f86fc9130c0569cb7d9216c5e0715f05a6e4"),
         ):
             self.assertEqual(sha(path.read_bytes()), expected, path.name)
@@ -143,7 +149,9 @@ class HojoIntake(unittest.TestCase):
         self.assertTrue(all(x["full_original_text"] is None for x in b))
     def test_catalog_and_static_view(self):
         c=read_json(HERE.parent/"works.json")
-        self.assertEqual([(v["work_id"],v["article_count"]) for v in c["works"]],[("EIKYOUKI",192),("HOJO-GODAIKI",19)])
+        counts = {work["work_id"]: work["article_count"] for work in c["works"]}
+        self.assertEqual(counts["EIKYOUKI"], 192)
+        self.assertEqual(counts["HOJO-GODAIKI"], 19)
         html=(HERE/"index.html").read_text(encoding="utf-8")
         cards = cards_in(html)
         self.assertEqual([article_id for article_id, _ in cards], [r["id"] for r in self.h["records"]])

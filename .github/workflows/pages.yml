@@ -29,15 +29,10 @@ jobs:
           python prototype/eikyouki/build.py
           python prototype/eikyouki/run_checks.py /tmp/atlas-pages-checks
           python prototype/hojo-godaiki/test_batch01.py
-      - name: Stage self-contained viewer only
+      - name: Stage the viewers and work index
         run: |
-          mkdir -p _site
-          cp prototype/eikyouki/index.html _site/index.html
-          mkdir -p _site/hojo-godaiki
-          cp prototype/hojo-godaiki/index.html _site/hojo-godaiki/index.html
-          touch _site/.nojekyll
-          cmp prototype/eikyouki/index.html _site/index.html
-          test "$(find _site -type f | wc -l)" -eq 3
+          python prototype/test_build_pages.py
+          python prototype/build_pages.py _site
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
