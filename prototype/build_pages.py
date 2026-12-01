@@ -25,8 +25,11 @@ def build_pages(source: Path, output: Path) -> None:
         viewers.append((viewer, output / slug / "index.html"))
 
         url = f"../{slug}/" if slug else "../"
+        period_label = work.get("period_label")
+        period = f"<p>主な年代 {escape(period_label)}</p>" if period_label else ""
         entries.append(
             f'<li><a href="{url}">{escape(work["title"])}</a>'
+            f"{period}"
             f'<p>{escape(str(work["article_count"]))}記事 · {escape(work["status"])}</p></li>'
         )
 

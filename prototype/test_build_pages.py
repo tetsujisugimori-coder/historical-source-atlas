@@ -25,9 +25,12 @@ class PagesBuild(unittest.TestCase):
             output = Path(tmp) / "site"
             build_pages(source, output)
             index = output / "works" / "index.html"
-            urls = Links(index.read_text(encoding="utf-8")).urls
+            html = index.read_text(encoding="utf-8")
+            urls = Links(html).urls
             self.assertIn("../", urls)
             self.assertIn("../hojo-godaiki/", urls)
+            self.assertIn('<a href="../">永享記</a><p>主な年代 1436〜1488年（年号の対応年）</p>', html)
+            self.assertIn('<a href="../hojo-godaiki/">北条五代記</a><p>主な年代 応永〜慶長を中心に</p>', html)
             for original, published, back_url in (
                 ("eikyouki/index.html", "index.html", "./works/"),
                 ("hojo-godaiki/index.html", "hojo-godaiki/index.html", "../works/"),
@@ -56,6 +59,7 @@ class PagesBuild(unittest.TestCase):
             build_pages(source, output)
             page = (output / "works" / "index.html").read_text(encoding="utf-8")
             self.assertEqual(Links(page).urls, ["../", "../second/", "../third/"])
+            self.assertNotIn("主な年代", page)
             self.assertEqual((output / "third" / "index.html").read_text(encoding="utf-8"), "third")
 
 
