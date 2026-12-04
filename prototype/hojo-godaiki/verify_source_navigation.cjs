@@ -7,7 +7,7 @@ const { pathToFileURL } = require("node:url");
 const { recorder, observeDocuments, observePage } = require("../navigation_trace.cjs");
 
 const HERE = __dirname;
-const expectedIds = Array.from({ length: 23 }, (_, n) => `HG-${String(n + 1).padStart(4, "0")}`);
+const expectedIds = Array.from({ length: 31 }, (_, n) => `HG-${String(n + 1).padStart(4, "0")}`);
 
 function assert(value, message) {
   if (!value) throw new Error(message);
