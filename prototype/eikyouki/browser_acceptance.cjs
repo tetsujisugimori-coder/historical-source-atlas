@@ -339,7 +339,16 @@ async function main(){
     await Promise.all([p.waitForURL(url+pagesPath+'hojo-godaiki/'),hojoLink.click()]);
     check('work navigation opens Hojo',await p.locator('h1').innerText(),'北条五代記');
     check('work navigation marks Hojo current',await hojoLink.getAttribute('aria-current'),'page');
-    check('Hojo volume links remain available',await p.getByRole('navigation',{name:'巻目次'}).getByRole('link').count(),3);
+    const volumeMenu=p.getByRole('navigation',{name:'巻目次'});
+    check('Hojo volume links remain available in source order',
+     await volumeMenu.getByRole('link').evaluateAll(links=>links.map(link=>link.getAttribute('href'))),
+     ['#volume-1','#volume-2','#volume-3','#volume-4']);
+    await Promise.all([p.waitForURL(url+pagesPath+'hojo-godaiki/#volume-4'),
+     volumeMenu.getByRole('link',{name:'巻第四',exact:true}).click()]);
+    const fourthVolume=p.getByRole('region',{name:'巻第四',exact:true});
+    check('Hojo volume four opens with all four sections',
+     await fourthVolume.getByRole('article').evaluateAll(articles=>articles.map(article=>article.id)),
+     ['HG-0020','HG-0021','HG-0022','HG-0023']);
     await Promise.all([p.waitForURL(url+pagesPath),eikLink.click()]);
     check('work navigation returns to Eikyouki',await p.locator('h1').innerText(),'永享記');
     check('work navigation returns to the full index',(await ids(p)).length,192);

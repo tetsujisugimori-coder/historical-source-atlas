@@ -18,6 +18,7 @@ VOLUMES = (
     (1, "巻第一", "一", "一二三四五", 217784),
     (2, "巻第二", "二", "一二三四五六七", 214082),
     (3, "巻第三", "三", "一二三四五六七", 214086),
+    (4, "巻第四", "四", "一二三四", 214581),
 )
 # Only these two spellings were checked against the printed pages.
 NDL_SPELLINGS = {
@@ -34,7 +35,8 @@ def validate(hojo, eik, persons):
         raise ValueError("Eikyouki baseline must be 192 ordered articles")
     metadata = hojo["metadata"]
     additional_volumes = metadata.get("additional_volumes", {})
-    if additional_volumes.keys() not in (set(), {"巻第二"}, {"巻第二", "巻第三"}):
+    volume_names = [volume for _, volume, *_ in VOLUMES[1:]]
+    if set(additional_volumes) != set(volume_names[:len(additional_volumes)]):
         raise ValueError("unexpected Hojo volumes")
     sections = []
     for number, volume, ordinal, section_ordinals, revision in VOLUMES:

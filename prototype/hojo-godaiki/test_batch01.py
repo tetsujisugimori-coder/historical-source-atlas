@@ -12,13 +12,20 @@ from pathlib import Path
 from build import build, validate, read_json, DATA, PERSONS, EIK, HERE
 
 # Fixed independently of build.py and the generated inputs, from the
-# Wikisource revisions recorded in the intake ledgers and fixed Wikisource revision 214086.
+# fixed Wikisource revisions recorded in the intake ledgers.
 VOLUME_ONE_URL = "https://ja.wikisource.org/w/index.php?oldid=217784&title=北条五代記/巻第一"
 VOLUME_TWO_URL = "https://ja.wikisource.org/w/index.php?oldid=214082&title=北条五代記/巻第二"
 VOLUME_THREE_URL = "https://ja.wikisource.org/w/index.php?oldid=214086&title=北条五代記/巻第三"
+VOLUME_FOUR_URL = "https://ja.wikisource.org/w/index.php?oldid=214581&title=北条五代記/巻第四"
 EXPECTED_FIXED_SOURCES = {
-    f"HG-{number:04d}": VOLUME_ONE_URL if number <= 5 else (VOLUME_TWO_URL if number <= 12 else VOLUME_THREE_URL)
-    for number in range(1, 20)
+    f"HG-{number:04d}": url
+    for numbers, url in (
+        (range(1, 6), VOLUME_ONE_URL),
+        (range(6, 13), VOLUME_TWO_URL),
+        (range(13, 20), VOLUME_THREE_URL),
+        (range(20, 24), VOLUME_FOUR_URL),
+    )
+    for number in numbers
 }
 REVIEWED_TEXT = HERE / "batch02_reviewed_text.json"
 
@@ -59,7 +66,7 @@ class VolumeSources(HTMLParser):
             href, label = self.link
             if "".join(label).strip() in {
                 "採録時のWikisource固定版（巻第一）", "採録時のWikisource固定版（巻第二）",
-                "採録時のWikisource固定版（巻第三）"
+                "採録時のWikisource固定版（巻第三）", "採録時のWikisource固定版（巻第四）"
             }:
                 self.section[1].append(href)
             self.link = None
@@ -73,7 +80,7 @@ class HojoIntake(unittest.TestCase):
         self.h=read_json(DATA)
         self.p=read_json(PERSONS)
         self.e=read_json(EIK/"eikyouki_records.json")
-    def test_prior_204_articles_and_person_ledger_unchanged(self):
+    def test_prior_211_articles_and_person_ledger_unchanged(self):
         # Digests fixed from the previous merged tree, not constructed by the builder.
         sha = lambda data: hashlib.sha256(data).hexdigest()
         canonical = lambda data: json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
@@ -89,8 +96,8 @@ class HojoIntake(unittest.TestCase):
             (PERSONS, "a87ffdce09e689f5504003f33580f86fc9130c0569cb7d9216c5e0715f05a6e4"),
         ):
             self.assertEqual(sha(path.read_bytes()), expected, path.name)
-        self.assertEqual(sha(canonical(self.h["records"][:12])), "c464fdca04965bef55298735fcdae438b1da94bf2dfd86ecaad606ac95b9559c")
-        self.assertEqual(sha(canonical(cards_in((HERE / "index.html").read_text())[:12])), "1f4bd4395a87e0467282e22a1c0eee70bb9850132bd5c5abec293a9e800857a4")
+        self.assertEqual(sha(canonical(self.h["records"][:19])), "e2f028c6da390136baaefebe8825c3dd3c44147f945b5a0e3ee969f7f041c45e")
+        self.assertEqual(sha(canonical(cards_in((HERE / "index.html").read_text())[:19])), "c4b02ee891b22d5302541ad8ad6142908b689f658c4f30acd1cfa5585898a848")
 
     def test_third_volume_headings_and_anchors_from_fixed_toc(self):
         # From the actual headings and anchors of the fixed Wikisource page (214086).
@@ -100,18 +107,41 @@ class HojoIntake(unittest.TestCase):
             "応永より慶長迄関東合戦の次第の事",
         )
         self.assertEqual(
-            [(r["id"], r["chapter"], r["source_url"]) for r in self.h["records"][12:]],
+            [(r["id"], r["chapter"], r["source_url"]) for r in self.h["records"][12:19]],
             [(f"HG-{n:04}", title, f"https://ja.wikisource.org/wiki/北条五代記/巻第三#三-{ordinal}")
              for n, (ordinal, title) in enumerate(zip("一二三四五六七", headings, strict=True), 13)],
         )
 
+    def test_fourth_volume_headings_and_anchors_from_fixed_toc(self):
+        # From the table of contents and destination headings in revision 214581.
+        expected = (
+            ("HG-0020", "北条氏政東西南北と戦の事", "四-一"),
+            ("HG-0021", "関東長柄刀の事付かぎ鑓の事", "四-二"),
+            ("HG-0022", "北条氏茂百姓憐愍の事", "四-三"),
+            ("HG-0023", "神田神事能の事付江戸の城はじまる事", "四-四"),
+        )
+        self.assertEqual(
+            [(r["id"], r["chapter"], r["source_url"]) for r in self.h["records"][19:]],
+            [(article_id, title, f"https://ja.wikisource.org/wiki/北条五代記/巻第四#{anchor}")
+             for article_id, title, anchor in expected],
+        )
+
     def test_third_volume_fixed_url_faults(self):
+        self.assert_volume_fixed_url_faults("巻第三", VOLUME_THREE_URL, VOLUME_TWO_URL, 214082, 12, 18)
+
+    def test_fourth_volume_fixed_url_faults(self):
+        self.assert_volume_fixed_url_faults("巻第四", VOLUME_FOUR_URL, VOLUME_THREE_URL, 214086, 19, 22)
+
+    def assert_volume_fixed_url_faults(self, volume, fixed_url, wrong_url, wrong_revision, first, last):
         html = (HERE / "index.html").read_text()
+        html_url = fixed_url.replace("&", "&amp;")
+        first_id = self.h["records"][first]["id"]
+        last_id = self.h["records"][last]["id"]
         with tempfile.TemporaryDirectory() as directory:
             with sqlite3.connect(build(Path(directory) / "multi.db")) as con:
                 for sql, values in (
-                    ("UPDATE article_fixed_sources SET fixed_source_url=? WHERE article_id='HG-0013'", (VOLUME_TWO_URL,)),
-                    ("DELETE FROM article_fixed_sources WHERE article_id='HG-0019'", ()),
+                    ("UPDATE article_fixed_sources SET fixed_source_url=? WHERE article_id=?", (wrong_url, first_id)),
+                    ("DELETE FROM article_fixed_sources WHERE article_id=?", (last_id,)),
                 ):
                     con.execute(sql, values)
                     with self.assertRaisesRegex(AssertionError, "SQLite fixed source by article ID"):
@@ -119,39 +149,39 @@ class HojoIntake(unittest.TestCase):
                     con.rollback()
 
                 with self.assertRaisesRegex(AssertionError, "HTML volume fixed link missing"):
-                    self.assert_fixed_sources(self.h, re.sub(r'<a href="[^"]*oldid=214086[^"]*".*?</a>', "", html), con)
+                    self.assert_fixed_sources(self.h, re.sub(fr'<a href="{re.escape(html_url)}".*?</a>', "", html), con)
 
                 broken = copy.deepcopy(self.h)
-                broken["metadata"]["additional_volumes"]["巻第三"].pop("base_url")
+                source = broken["metadata"]["additional_volumes"][volume]
+                source.pop("base_url")
                 with self.assertRaisesRegex(AssertionError, "JSON fixed source by article ID"):
                     self.assert_fixed_sources(broken, html, con)
 
-                broken["metadata"]["additional_volumes"]["巻第三"].update(revision_id=214082, base_url=VOLUME_TWO_URL)
+                source.update(revision_id=wrong_revision, base_url=wrong_url)
                 con.execute("UPDATE article_fixed_sources SET fixed_source_url=? WHERE fixed_source_url=?",
-                            (VOLUME_TWO_URL, VOLUME_THREE_URL))
-                wrong_html = html.replace(VOLUME_THREE_URL.replace("&", "&amp;"),
-                                          VOLUME_TWO_URL.replace("&", "&amp;"))
+                            (wrong_url, fixed_url))
+                wrong_html = html.replace(html_url, wrong_url.replace("&", "&amp;"))
                 with self.assertRaisesRegex(AssertionError, "JSON fixed source by article ID"):
                     self.assert_fixed_sources(broken, wrong_html, con)
                 with self.assertRaisesRegex(ValueError, "fixed revision provenance required"):
                     validate(broken, self.e, self.p)
 
         wrong_anchor = copy.deepcopy(self.h)
-        wrong_anchor["records"][12]["source_url"] = wrong_anchor["records"][13]["source_url"]
+        wrong_anchor["records"][first]["source_url"] = wrong_anchor["records"][first + 1]["source_url"]
         with self.assertRaisesRegex(ValueError, "wrong chapter navigation anchor"):
             validate(wrong_anchor, self.e, self.p)
 
     def test_ordered_articles_and_preserved_192(self):
         a,b=validate(self.h,self.e,self.p)
         self.assertEqual(len(a),192)
-        self.assertEqual(len(b),19)
-        self.assertEqual(len(set(x["id"] for x in a+b)),211)
+        self.assertEqual(len(b),23)
+        self.assertEqual(len(set(x["id"] for x in a+b)),215)
         self.assertTrue(all(x["full_original_text"] is None for x in b))
     def test_catalog_and_static_view(self):
         c=read_json(HERE.parent/"works.json")
         counts = {work["work_id"]: work["article_count"] for work in c["works"]}
         self.assertEqual(counts["EIKYOUKI"], 192)
-        self.assertEqual(counts["HOJO-GODAIKI"], 19)
+        self.assertEqual(counts["HOJO-GODAIKI"], 23)
         html=(HERE/"index.html").read_text(encoding="utf-8")
         cards = cards_in(html)
         self.assertEqual([article_id for article_id, _ in cards], [r["id"] for r in self.h["records"]])
@@ -159,6 +189,8 @@ class HojoIntake(unittest.TestCase):
             self.assertIn(r["chapter"], card)
             self.assertIn(r["summary"], card)
             self.assertIn(r["source_url"].replace("&", "&amp;"), card)
+        self.assertIn('<a href="#volume-4">巻第四</a>', html)
+        self.assertIn('<h2 id="volume-4">巻第四</h2>', html)
         self.assertIn("../index.html?ref=EK-0184#EK-0184",html)
         self.assertNotIn("<script",html)
         self.assertIn("指定2箇所のみ画像照合済み、全文未照合", html)
@@ -173,7 +205,7 @@ class HojoIntake(unittest.TestCase):
             r["id"]: (
                 metadata if r["chapter_id"].startswith("HG-V1-")
                 else metadata["additional_volumes"].get(
-                    {"HG-V2": "巻第二", "HG-V3": "巻第三"}.get(r["chapter_id"].rsplit("-", 1)[0]), {})
+                    {"HG-V2": "巻第二", "HG-V3": "巻第三", "HG-V4": "巻第四"}.get(r["chapter_id"].rsplit("-", 1)[0]), {})
             ).get("base_url")
             for r in hojo["records"]
         }
@@ -298,13 +330,13 @@ class HojoIntake(unittest.TestCase):
         records[5]["summary"] = with_quote
         self.assert_reviewed_text(records, html.replace(summary, with_quote), reviewed)
 
-    def test_sqlite_round_trip_all_211_articles(self):
+    def test_sqlite_round_trip_all_215_articles(self):
         with tempfile.TemporaryDirectory() as d:
             path=build(Path(d)/"multi.db")
             with sqlite3.connect(path) as con:
                 con.row_factory=sqlite3.Row
                 rows=[dict(x) for x in con.execute("SELECT * FROM articles ORDER BY CASE WHEN article_id LIKE 'EK-%' THEN 0 ELSE 1 END, article_id")]
-                self.assertEqual(len(rows),211)
+                self.assertEqual(len(rows),215)
                 for expected,actual in zip(self.e["records"]+self.h["records"],rows):
                     for k,v in expected.items():
                         if k in ("work_id","edition_id","chapter","source_url"):
@@ -315,7 +347,7 @@ class HojoIntake(unittest.TestCase):
                 self.assertEqual(con.execute("PRAGMA foreign_key_check").fetchall(),[])
                 stored_urls=dict(con.execute("SELECT article_id,source_url FROM article_source_urls"))
                 expected_urls={r["id"]:r["source_url"] for r in self.e["records"]+self.h["records"]}
-                self.assertEqual(len(stored_urls),211)
+                self.assertEqual(len(stored_urls),215)
                 self.assertEqual(stored_urls,expected_urls)
                 chapter_rows = con.execute("""
                     SELECT a.article_id, c.heading, c.edition_id, e.work_id
