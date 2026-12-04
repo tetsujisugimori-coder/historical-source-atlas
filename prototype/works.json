@@ -16,12 +16,12 @@
       "work_id": "HOJO-GODAIKI",
       "title": "北条五代記",
       "edition_id": "HAKUBUNKAN-1899-WIKISOURCE",
-      "article_count": 23,
+      "article_count": 31,
       "records_path": "hojo-godaiki/hojo_godaiki_records.json",
       "viewer_path": "hojo-godaiki/index.html",
       "published_slug": "hojo-godaiki",
       "period_label": "応永〜慶長を中心に",
-      "status": "巻第一〜巻第四を仮登録・本文全文未収録"
+      "status": "巻第一〜巻第五を仮登録・本文全文未収録"
     }
   ],
   "person_index_path": "hojo-godaiki/person_links.json"
