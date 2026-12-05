@@ -342,7 +342,7 @@ async function main(){
     const volumeMenu=p.getByRole('navigation',{name:'巻目次'});
     check('Hojo volume links remain available in source order',
      await volumeMenu.getByRole('link').evaluateAll(links=>links.map(link=>link.getAttribute('href'))),
-     ['#volume-1','#volume-2','#volume-3','#volume-4','#volume-5']);
+     ['#volume-1','#volume-2','#volume-3','#volume-4','#volume-5','#volume-6']);
     await Promise.all([p.waitForURL(url+pagesPath+'hojo-godaiki/#volume-4'),
      volumeMenu.getByRole('link',{name:'巻第四',exact:true}).click()]);
     const fourthVolume=p.getByRole('region',{name:'巻第四',exact:true});
@@ -355,6 +355,12 @@ async function main(){
     check('Hojo volume five opens with all eight sections',
      await fifthVolume.getByRole('article').evaluateAll(articles=>articles.map(article=>article.id)),
      ['HG-0024','HG-0025','HG-0026','HG-0027','HG-0028','HG-0029','HG-0030','HG-0031']);
+    await Promise.all([p.waitForURL(url+pagesPath+'hojo-godaiki/#volume-6'),
+     volumeMenu.getByRole('link',{name:'巻第六',exact:true}).click()]);
+    const sixthVolume=p.getByRole('region',{name:'巻第六',exact:true});
+    check('Hojo volume six opens with all five sections',
+     await sixthVolume.getByRole('article').evaluateAll(articles=>articles.map(article=>article.id)),
+     ['HG-0032','HG-0033','HG-0034','HG-0035','HG-0036']);
     await Promise.all([p.waitForURL(url+pagesPath),eikLink.click()]);
     check('work navigation returns to Eikyouki',await p.locator('h1').innerText(),'永享記');
     check('work navigation returns to the full index',(await ids(p)).length,192);
