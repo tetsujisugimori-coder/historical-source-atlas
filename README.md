@@ -75,9 +75,9 @@ python prototype/eikyouki/test_dates.py
 
 ## 第二作品『北条五代記』
 
-巻第一の5節（HG-0001〜0005）と巻第二の7節（HG-0006〜0012）、巻第三の7節（HG-0013〜0019）、巻第四の4節（HG-0020〜0023）、巻第五の8節（HG-0024〜0031）を仮登録しました。巻第一では人物 `P-ISE-SHINKURO-0001` から『永享記』の関連記述へ暫定的にリンクできます。5巻とも本文全文は未収録で、底本画像は巻第一の指定表記2箇所を照合済みです。
+巻第一の5節（HG-0001〜0005）と巻第二の7節（HG-0006〜0012）、巻第三の7節（HG-0013〜0019）、巻第四の4節（HG-0020〜0023）、巻第五の8節（HG-0024〜0031）、巻第六の5節（HG-0032〜0036）を仮登録しました。巻第一では人物 `P-ISE-SHINKURO-0001` から『永享記』の関連記述へ暫定的にリンクできます。6巻とも本文全文は未収録で、底本画像は巻第一の指定表記2箇所を照合済みです。
 
-- [5巻31記事の簡易閲覧（両作品計223記事）](prototype/hojo-godaiki/index.html)
+- [6巻36記事の簡易閲覧（両作品計228記事）](prototype/hojo-godaiki/index.html)
 - [採録データ・検証手順](prototype/hojo-godaiki/README.md)
 - [公開サイトの作品目次](https://tetsujisugimori-coder.github.io/historical-source-atlas/works/)は[作品目録](prototype/works.json)から生成します。新しい作品は閲覧用HTMLを作成し、作品目録の `viewer_path` と `published_slug` に登録すると目次に加わります。
-- 採録台帳 [第1便](docs/hojo-godaiki-intake-batch01.md)・[第2便](docs/hojo-godaiki-intake-batch02.md)・[第3便](docs/hojo-godaiki-intake-batch03.md)・[第4便](docs/hojo-godaiki-intake-batch04.md)・[第5便](docs/hojo-godaiki-intake-batch05.md)
+- 採録台帳 [第1便](docs/hojo-godaiki-intake-batch01.md)・[第2便](docs/hojo-godaiki-intake-batch02.md)・[第3便](docs/hojo-godaiki-intake-batch03.md)・[第4便](docs/hojo-godaiki-intake-batch04.md)・[第5便](docs/hojo-godaiki-intake-batch05.md)・[第6便](docs/hojo-godaiki-intake-batch06.md)
