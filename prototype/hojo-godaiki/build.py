@@ -21,6 +21,7 @@ VOLUMES = (
     (4, "巻第四", "四", "一二三四", 214581),
     (5, "巻第五", "五", "一二三四五六七八", 214088),
     (6, "巻第六", "六", "一二三四五", 214090),
+    (7, "巻第七", "七", "一二三四五", 214091),
 )
 # Only these two spellings were checked against the printed pages.
 NDL_SPELLINGS = {
