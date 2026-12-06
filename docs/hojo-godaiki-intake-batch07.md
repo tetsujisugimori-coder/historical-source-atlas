@@ -28,7 +28,7 @@
 | HG-0038 | 巻第三 [HG-0015](https://tetsujisugimori-coder.github.io/historical-source-atlas/hojo-godaiki/#HG-0015)、巻第五 [HG-0030](https://tetsujisugimori-coder.github.io/historical-source-atlas/hojo-godaiki/#HG-0030)、巻第六 [HG-0032](https://tetsujisugimori-coder.github.io/historical-source-atlas/hojo-godaiki/#HG-0032) | 鉄炮の普及と船軍での運用、天正七年秋と同八年春の浮島が原・三島をめぐる対陣、長久保・高国寺など駿河の諸城の扱いを、異なる場面や時点で比較する。 |
 | HG-0039 | 巻第六 [HG-0036](https://tetsujisugimori-coder.github.io/historical-source-atlas/hojo-godaiki/#HG-0036) | 景虎の滅亡をめぐる景勝・勝頼の描写を比較する。巻第七は贈金、家老の進言、輝虎の遺言をめぐる別の語りを加える。責任や経緯の史実認定は保留。 |
 | HG-0040 | 巻第二 [HG-0006](https://tetsujisugimori-coder.github.io/historical-source-atlas/hojo-godaiki/#HG-0006) | 両節は天文六年七月十五日の氏綱・朝定の戦いを語る。巻第二は河越攻めの経緯、巻第七は鰹を吉兆とする逸話と夜戦を中心に据える。 |
-| HG-0041 | 巻第四 [HG-0021](https://tetsujisugimori-coder.github.io/historical-source-atlas/hojo-godaiki/#HG-0021) | 鹿島明神と兵法の結び付け方を比較する。巻第四は鹿島流の伝承、巻第七は弟子の願書と師への恩を語る。 |
+| HG-0041 | 巻第四 [HG-0021](https://tetsujisugimori-coder.github.io/historical-source-atlas/hojo-godaiki/#HG-0021) | 鹿島明神と兵法の結び付け方を比較する。巻第四は兵法の始まりを鹿島大明神に結び付け、飯篠山城守家直の伝承を記す。巻第七は弟子の願書と師への恩を語る。 |
 
 比較先は候補として記録し、人物台帳や記事間の確定リンクには反映しない。
 
