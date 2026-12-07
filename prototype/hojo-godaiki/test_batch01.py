@@ -21,6 +21,7 @@ VOLUME_FIVE_URL = "https://ja.wikisource.org/w/index.php?oldid=214088&title=北�
 VOLUME_SIX_URL = "https://ja.wikisource.org/w/index.php?oldid=214090&title=北条五代記/巻第六"
 VOLUME_SEVEN_URL = "https://ja.wikisource.org/w/index.php?oldid=214091&title=北条五代記/巻第七"
 VOLUME_EIGHT_URL = "https://ja.wikisource.org/w/index.php?oldid=214096&title=北条五代記/巻第八"
+VOLUME_TEN_URL = "https://ja.wikisource.org/w/index.php?oldid=214098&title=北条五代記/巻第十"
 VOLUME_NINE_URL = "https://ja.wikisource.org/w/index.php?oldid=214097&title=北条五代記/巻第九"
 EXPECTED_FIXED_SOURCES = {
     f"HG-{number:04d}": url
@@ -34,6 +35,7 @@ EXPECTED_FIXED_SOURCES = {
         (range(37, 42), VOLUME_SEVEN_URL),
         (range(42, 48), VOLUME_EIGHT_URL),
         (range(48, 52), VOLUME_NINE_URL),
+        (range(52, 58), VOLUME_TEN_URL),
     )
     for number in numbers
 }
@@ -80,7 +82,7 @@ class VolumeSources(HTMLParser):
                 "採録時のWikisource固定版（巻第五）", "採録時のWikisource固定版（巻第六）",
                 "採録時のWikisource固定版（巻第七）",
                 "採録時のWikisource固定版（巻第八）",
-                "採録時のWikisource固定版（巻第九）",
+                "採録時のWikisource固定版（巻第九）", "採録時のWikisource固定版（巻第十）",
             }:
                 self.section[1].append(href)
             self.link = None
@@ -257,7 +259,7 @@ class HojoIntake(unittest.TestCase):
             ("HG-0051", "戦船を海賊といひならはす事", "九-四"),
         )
         cards = dict(cards_in((HERE / "index.html").read_text(encoding="utf-8")))
-        for record, (aid, heading, anchor) in zip(self.h["records"][47:], expected, strict=True):
+        for record, (aid, heading, anchor) in zip(self.h["records"][47:51], expected, strict=True):
             with self.subTest(article=aid):
                 url = "https://ja.wikisource.org/wiki/北条五代記/巻第九#" + anchor
                 self.assertEqual((record["id"], record["chapter"], record["source_url"]),
@@ -273,6 +275,36 @@ class HojoIntake(unittest.TestCase):
 
     def test_ninth_volume_fixed_url_faults(self):
         self.assert_volume_fixed_url_faults("巻第九", VOLUME_NINE_URL, VOLUME_EIGHT_URL, 214096, 47, 50)
+
+    def test_tenth_fixed_sources_and_transcript(self):
+        previous = json.dumps(self.h["records"][:51], ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+        self.assertEqual(hashlib.sha256(previous).hexdigest(), "92ea999fed39bc1dc9adebd615c421c9a35f9e929003acce725d76cbedd81861")
+        headings = ("三浦三崎宝蔵山旧跡の事", "秀吉公関東発向付豆州山中落城の事", "小田原籠城の事",
+                    "小田原籠城捨曲輪へ攻入事", "笠原新六郎氏直へ逆心の事", "氏直没落の事")
+        cards = dict(cards_in((HERE / "index.html").read_text(encoding="utf-8")))
+        for r, title, ordinal, size in zip(self.h["records"][51:], headings, "一二三四五六",
+                                          (3919, 7121, 5157, 1809, 1994, 4179), strict=True):
+            self.assertEqual(r["chapter"], title)
+            self.assertTrue(r["source_url"].endswith("/巻第十#十-" + ordinal))
+            c = cards[r["id"]]
+            self.assertIn('<h3>' + title + '</h3>', c)
+            self.assertIn(unescape(r["original_date"]), unescape(c))
+            self.assertIn("oldid=214098", c)
+            raw = c.split('<div class="source-text" style="white-space:pre-wrap">', 1)[1].split("</div>", 1)[0]
+            self.assertEqual(unescape(raw), r["full_original_text"])
+            self.assertEqual(len(unescape(raw)), size)
+        for mode in ("wrong-volume", "shared-typo", "missing", "date-propagation"):
+            faulty = copy.deepcopy(self.h)
+            if mode == "wrong-volume":
+                faulty["metadata"]["additional_volumes"]["巻第十"]["base_url"] = VOLUME_NINE_URL
+            elif mode == "shared-typo":
+                faulty["records"][-1]["full_original_text"] = "誤記" + faulty["records"][-1]["full_original_text"][2:]
+            elif mode == "missing":
+                faulty["records"].pop()
+            else:
+                faulty["records"][52]["western_year"] = 1590
+            with self.assertRaises(ValueError, msg=mode):
+                validate(faulty, self.e, self.p)
 
     def test_third_volume_fixed_url_faults(self):
         self.assert_volume_fixed_url_faults("巻第三", VOLUME_THREE_URL, VOLUME_TWO_URL, 214082, 12, 18)
@@ -325,14 +357,14 @@ class HojoIntake(unittest.TestCase):
     def test_ordered_articles_and_preserved_192(self):
         a,b=validate(self.h,self.e,self.p)
         self.assertEqual(len(a),192)
-        self.assertEqual(len(b),51)
-        self.assertEqual(len(set(x["id"] for x in a+b)),243)
-        self.assertTrue(all(x["full_original_text"] is None for x in b))
+        self.assertEqual(len(b),57)
+        self.assertEqual(len(set(x["id"] for x in a+b)),249)
+        self.assertTrue(all(x["full_original_text"] is None for x in b[:51]))
     def test_catalog_and_static_view(self):
         c=read_json(HERE.parent/"works.json")
         counts = {work["work_id"]: work["article_count"] for work in c["works"]}
         self.assertEqual(counts["EIKYOUKI"], 192)
-        self.assertEqual(counts["HOJO-GODAIKI"], 51)
+        self.assertEqual(counts["HOJO-GODAIKI"], 57)
         html=(HERE/"index.html").read_text(encoding="utf-8")
         cards = cards_in(html)
         self.assertEqual([article_id for article_id, _ in cards], [r["id"] for r in self.h["records"]])
@@ -363,7 +395,7 @@ class HojoIntake(unittest.TestCase):
                 metadata if r["chapter_id"].startswith("HG-V1-")
                 else metadata["additional_volumes"].get(
                     {"HG-V2": "巻第二", "HG-V3": "巻第三", "HG-V4": "巻第四", "HG-V5": "巻第五", "HG-V6": "巻第六",
-                     "HG-V7": "巻第七", "HG-V8": "巻第八", "HG-V9": "巻第九"}
+                     "HG-V7": "巻第七", "HG-V8": "巻第八", "HG-V9": "巻第九", "HG-V10": "巻第十"}
                     .get(r["chapter_id"].rsplit("-", 1)[0]), {})
             ).get("base_url")
             for r in hojo["records"]
@@ -489,13 +521,13 @@ class HojoIntake(unittest.TestCase):
         records[5]["summary"] = with_quote
         self.assert_reviewed_text(records, html.replace(summary, with_quote), reviewed)
 
-    def test_sqlite_round_trip_all_243_articles(self):
+    def test_sqlite_round_trip_all_249_articles(self):
         with tempfile.TemporaryDirectory() as d:
             path=build(Path(d)/"multi.db")
             with sqlite3.connect(path) as con:
                 con.row_factory=sqlite3.Row
                 rows=[dict(x) for x in con.execute("SELECT * FROM articles ORDER BY CASE WHEN article_id LIKE 'EK-%' THEN 0 ELSE 1 END, article_id")]
-                self.assertEqual(len(rows),243)
+                self.assertEqual(len(rows),249)
                 for expected,actual in zip(self.e["records"]+self.h["records"],rows):
                     for k,v in expected.items():
                         if k in ("work_id","edition_id","chapter","source_url"):
@@ -506,7 +538,7 @@ class HojoIntake(unittest.TestCase):
                 self.assertEqual(con.execute("PRAGMA foreign_key_check").fetchall(),[])
                 stored_urls=dict(con.execute("SELECT article_id,source_url FROM article_source_urls"))
                 expected_urls={r["id"]:r["source_url"] for r in self.e["records"]+self.h["records"]}
-                self.assertEqual(len(stored_urls),243)
+                self.assertEqual(len(stored_urls),249)
                 self.assertEqual(stored_urls,expected_urls)
                 chapter_rows = con.execute("""
                     SELECT a.article_id, c.heading, c.edition_id, e.work_id
