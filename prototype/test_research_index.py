@@ -17,7 +17,8 @@ class ResearchIndex(unittest.TestCase):
         build_research(self.source,self.out)
         p=(self.out/'research/index.html').read_text()
         idx=json.loads(re.search(r'<script id="atlas-data" type="application/json">(.*?)</script>',p)[1])
-        assert len(idx['rows'])==243 and len(idx['people']['mentions'])==8
+        assert len(idx['rows'])==sum(w['article_count'] for w in json.loads((self.source/'works.json').read_text())['works'])
+        assert len(idx['people']['mentions'])==8
         for work in json.loads((self.source/'works.json').read_text())['works']:
             rows=[r for r in idx['rows'] if r['work']==work['work_id']]
             raw=json.loads((self.source/work['records_path']).read_text())['records']
@@ -34,3 +35,13 @@ class ResearchIndex(unittest.TestCase):
     def test_reversed_range_rejected(self):
         self.alter('research/annotations.json',lambda x:x['dates']['HG-0040'][0].update(**{'from':1538,'to':1537}))
         with self.assertRaisesRegex(ValueError,'invalid temporal range'):build_research(self.source,self.out)
+
+    def test_wrong_same_host_source_rejected(self):
+        self.alter('hojo-godaiki/hojo_godaiki_records.json',lambda x:x['records'][0].update(source_url='https://ja.wikisource.org/wiki/永享記#wrong-book'))
+        with self.assertRaisesRegex(ValueError,'source URL'):build_research(self.source,self.out)
+    def test_wrong_real_article_for_person_rejected(self):
+        self.alter('hojo-godaiki/person_links.json',lambda x:x['mentions'][0].update(article_id='HG-0044',mention_id='M-HG-0044'))
+        with self.assertRaisesRegex(ValueError,'person reference'):build_research(self.source,self.out)
+    def test_wrong_but_ordered_era_rejected(self):
+        self.alter('research/annotations.json',lambda x:x['dates']['HG-0040'][0].update(**{'from':1500,'to':1500}))
+        with self.assertRaisesRegex(ValueError,'era and date bounds'):build_research(self.source,self.out)
