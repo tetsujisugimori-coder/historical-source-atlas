@@ -1,0 +1,14 @@
+*{box-sizing:border-box} body{margin:0;background:#f4f1e7;color:#233930;font-family:system-ui,sans-serif;line-height:1.6} header{background:#173f35;color:#fff;padding:20px max(16px,calc((100vw - 1080px)/2))} header a{color:#d8f5de} h1{font-size:clamp(1.6rem,5vw,2.4rem);margin:6px 0} main{max-width:1080px;margin:auto;padding:16px} form{display:grid;grid-template-columns:repeat(auto-fit,minmax(156px,1fr));gap:10px;background:#ebe7d9;border:1px solid #cdc7b5;padding:14px;border-radius:12px} label{display:grid;min-width:0;align-content:start;gap:3px;font-size:.88rem} input,select,button{font:inherit;min-height:42px;min-width:0;width:100%;border:1px solid #69776d;border-radius:5px;padding:5px;color:inherit;background:white} a{color:#176452;overflow-wrap:anywhere}button{background:#245e4b;color:white;align-self:end} article{overflow-wrap:anywhere;background:white;padding:13px 16px;margin:10px 0;border-left:5px solid #6c9281;border-radius:7px} article h2{font-size:1.17rem;margin:0 0 3px}article p{margin:5px 0}.notice,.dateLine{background:#fff7db;padding:8px}.undated{border-left-color:#969083}.timeline{border-left-color:#b97c3e}.meta{font-size:.89rem;color:#404f45} :focus-visible{outline:2px solid #a95516;outline-offset:2px}
+
+/* Precision is not encoded solely by colour. */
+.dateLabel{display:inline-block;margin:0 .55em .25em 0;padding:.08em .48em;border:1px dashed currentColor;border-radius:3px;font-size:.86em}.date-day .dateLabel{border-style:solid}.date-day .dateLabel::before{content:"● ";font-size:.65em}.date-range .dateLabel{border-style:solid;border-width:1px 4px}.date-unknown .dateLabel{border-style:dotted}.date-candidate .dateLabel{border-style:double}.dateBasis{display:block;margin-top:.25em}.dateLine span{overflow-wrap:anywhere}
+header h1 small{font-size:.52em;font-weight:500;color:#f5deb7}
+#compare{background:#f7f1e5;color:#282118;padding:1rem;border:1px solid #dfcfb7;border-radius:.65rem;margin:1rem 0}
+#compare h2{margin-top:0}
+.comparison-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:.85rem}
+.compare-card{background:#fff;padding:.85rem;border-radius:.45rem;border:1px solid #dfcfb7}
+.compare-card button{display:block;margin-top:.7rem}
+#results button,#compare button{min-height:44px;padding:.35rem .7rem}
+#results,#compare{overflow-wrap:anywhere}
+.test-row{display:grid;gap:.35rem;margin:1rem 0}
+.test-row textarea{width:100%;box-sizing:border-box}
