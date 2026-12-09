@@ -39,6 +39,10 @@ def build_pages(source: Path, output: Path) -> None:
         copyfile(viewer, published)
     index = output / "works"
     index.mkdir()
+    if (source / "research" / "build_index.py").exists():
+        from research.build_index import build_research
+        build_research(source, output)
+        entries.append('<li><a href="../research/">史料横断閲覧</a><p>記事検索・年表・主題・人物比較（試作）</p></li>')
     (index / "index.html").write_text(render_index(entries), encoding="utf-8")
     (output / ".nojekyll").touch()
 

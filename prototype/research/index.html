@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>史料を横断して読む | Historical Source Atlas</title>
+<link rel="stylesheet" href="research.css">
+<header><nav aria-label="パンくず"><a href="../works/">作品一覧</a> › 史料横断閲覧</nav><h1>史料を横断して読む</h1><p>原文の記述、編集要約、推定・暫定の人物対応を分けて表示します。</p></header>
+<main>
+<form id="filters" method="get">
+  <label>キーワード<input name="q" type="search" placeholder="記事ID・見出し・要約など"></label>
+  <label>作品<select name="work"><option value="">全作品</option><option value="HOJO-GODAIKI">北条五代記</option><option value="EIKYOUKI">永享記</option></select></label>
+  <label>巻<select name="volume"><option value="">すべて</option></select></label>
+  <label>人名表記<input name="person" type="search"></label><label>地名表記<input name="place" type="search"></label>
+  <label>出典<input name="source" type="search"></label>
+  <label>年号の対応年（下限）<input name="from" type="number" min="1" max="9999"></label>
+  <label>年号の対応年（上限）<input name="to" type="number" min="1" max="9999"></label>
+  <label>年代精度<select name="certainty"><option value="">すべて</option><option value="known">年月日・年月・年</option><option value="relative">季節・範囲等（試行）</option><option value="unknown">年代未確定</option></select></label>
+  <label>主題・記事語<select name="theme"><option value="">すべて</option><option value="城郭">城郭（見出し・要約の語）</option><option value="合戦・事件">合戦・事件（見出し・要約の語）</option></select></label>
+  <label>閲覧方法<select name="view"><option value="search">記事一覧</option><option value="timeline">年表</option><option value="themes">主題</option><option value="person">人物比較：伊勢新九郎（暫定）</option></select></label>
+  <button type="submit">適用</button><a href="./">全件に戻す</a>
+</form>
+<p class="notice" id="explain">年は年号に対応する年で、暦日換算とは別です。主題の手動分類は一部だけです。</p>
+<p id="count" role="status"></p><section id="results" aria-label="検索結果"></section>
+</main>
+<script id="atlas-data" type="application/json">%%RESEARCH_DATA%%</script>
+<script src="app.js"></script>
+</html>

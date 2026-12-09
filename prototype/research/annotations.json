@@ -1,0 +1,16 @@
+{
+  "dates": {
+    "HG-0040": [
+      {"label":"天文六年夏","shape":"season","scope":"氏綱の鰹の逸話","from":1537,"to":1537,"basis":"published-transcription-label"},
+      {"label":"同年七月上旬","shape":"part-of-month","scope":"節内の別の出来事","from":1537,"to":1537,"basis":"published-transcription-label"}
+    ],
+    "HG-0022": [{"label":"延徳年中の秋","shape":"range","scope":"老士による回顧の一場面（節全体の年代ではない）","from":1489,"to":1492,"basis":"editorial-summary-era-years"}]
+  },
+  "themes":{
+    "HG-0001":[{"tag":"人生訓・処世訓","voice":"編集要約・伝承","basis":"早雲寺と教訓状の伝承。本人直筆の教訓と断定しない。"}],
+    "HG-0022":[{"tag":"政治・統治","voice":"編集要約・老士の伝聞","basis":"年貢免除を語る回顧と編集者が整理した政治的主題。"}],
+    "HG-0044":[{"tag":"武士の倫理","voice":"編集要約・語り","basis":"家に伝わる武具と武士への評言。"}],
+    "EK-0138":[{"tag":"仏教・神道・信仰","voice":"地の文・伝承・割注","basis":"廟、鎮守社、伝承、比定の別説。成立は別途調査。"}],
+    "EK-0186":[{"tag":"主君と家臣の関係","voice":"地の文による発言の伝聞","basis":"神水を用いた相互扶助の誓約。"}]
+  }
+}
