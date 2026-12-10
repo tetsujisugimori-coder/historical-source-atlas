@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "editions": [
+    {
+      "id": "SYN-A",
+      "leaf": "甲庭に青い札を置いた。"
+    },
+    {
+      "id": "SYN-B",
+      "leaf": "乙庭に木の札を置いた。"
+    }
+  ],
+  "fragments": [
+    {
+      "id": "f1",
+      "edition": "SYN-A",
+      "start": 0,
+      "end": 2,
+      "quote": "甲庭"
+    },
+    {
+      "id": "f2",
+      "edition": "SYN-B",
+      "start": 0,
+      "end": 2,
+      "quote": "乙庭"
+    }
+  ],
+  "revisions": [
+    {
+      "id": "r1",
+      "layer": "literal",
+      "parents": [],
+      "fragments": [
+        "f1"
+      ],
+      "body": "甲の庭",
+      "author": "editor",
+      "status": "approved"
+    },
+    {
+      "id": "r2",
+      "layer": "literal",
+      "parents": [
+        "r1"
+      ],
+      "fragments": [
+        "f1"
+      ],
+      "body": "甲庭",
+      "author": "editor",
+      "status": "draft"
+    },
+    {
+      "id": "r3",
+      "layer": "literal",
+      "parents": [
+        "r1"
+      ],
+      "fragments": [
+        "f1"
+      ],
+      "body": "甲という庭",
+      "author": "second",
+      "status": "draft"
+    },
+    {
+      "id": "r4",
+      "layer": "literal",
+      "parents": [
+        "r2"
+      ],
+      "restoredFrom": "r1",
+      "fragments": [
+        "f1"
+      ],
+      "body": "甲の庭",
+      "author": "editor",
+      "status": "draft"
+    },
+    {
+      "id": "r5",
+      "layer": "annotation",
+      "parents": [],
+      "fragments": [
+        "f1",
+        "f2"
+      ],
+      "body": "庭名に異同",
+      "author": "editor",
+      "status": "draft"
+    }
+  ],
+  "reviews": [
+    {
+      "revision": "r1",
+      "reviewer": "reviewer",
+      "status": "approved"
+    }
+  ],
+  "displayCandidate": "r1"
+}

@@ -1,0 +1,74 @@
+{
+  "executor": "hosted functions JS V8",
+  "syntheticOnly": true,
+  "results": [
+    [
+      "roundtrip",
+      "PASS"
+    ],
+    [
+      "two branches keep common parent",
+      "PASS"
+    ],
+    [
+      "restore preserves history and does not inherit approval",
+      "PASS"
+    ],
+    [
+      "linked distinct witness fragments",
+      "PASS"
+    ],
+    [
+      "broken JSON rejected",
+      "PASS"
+    ],
+    [
+      "unknown schema",
+      "PASS"
+    ],
+    [
+      "duplicate ID",
+      "PASS"
+    ],
+    [
+      "missing layer table",
+      "PASS"
+    ],
+    [
+      "fixed quote mismatch",
+      "PASS"
+    ],
+    [
+      "edition substitution",
+      "PASS"
+    ],
+    [
+      "dependency is missing",
+      "PASS"
+    ],
+    [
+      "cycle/future parent",
+      "PASS"
+    ],
+    [
+      "changed restored content",
+      "PASS"
+    ],
+    [
+      "restore without review cannot become approved",
+      "PASS"
+    ],
+    [
+      "self-review rejected",
+      "PASS"
+    ],
+    [
+      "draft not offered as approved candidate",
+      "PASS"
+    ],
+    [
+      "existing ID changed not selected",
+      "PASS"
+    ]
+  ]
+}
