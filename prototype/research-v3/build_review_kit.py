@@ -13,7 +13,7 @@ target=archive.with_suffix("")
 if target.exists(): raise SystemExit("Use a new file/folder pair")
 subprocess.run([sys.executable,str(here/"build_preview.py"),str(target)],check=True)
 def extract(ref,source,to,allow):
-    pack=subprocess.check_output(["git","archive","--format=zip",ref,source],cwd=here)
+    pack=subprocess.check_output(["git","archive","--format=zip",ref,source],cwd=here.parent.parent)
     with zipfile.ZipFile(io.BytesIO(pack)) as z:
         for n in allow:
             (to/n).write_bytes(z.read(source+"/"+n))
