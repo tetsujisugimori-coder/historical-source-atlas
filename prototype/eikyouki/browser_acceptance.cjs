@@ -17,6 +17,18 @@ async function waitForFragmentArticle(page, id) {
  }, id, { timeout: 5000 });
  await ready.dispose();
 }
+async function waitForReferenceArticle(page, id, timeout = 5000) {
+ const ready = await page.waitForFunction(articleId => {
+  const url = new URL(location.href);
+  if (url.searchParams.get('ref') !== articleId || url.hash !== '#' + articleId) return false;
+  const articles = document.querySelectorAll('.article');
+  if (articles.length !== 1) return false;
+  const article = articles[0];
+  return article.id === articleId && article.open === true &&
+   article.querySelector('.topline')?.textContent.match(/EK-\d{4}/)?.[0] === articleId;
+ }, id, { timeout });
+ await ready.dispose();
+}
 const result={classification:'new execution',started:new Date().toISOString(),head:cp.execFileSync('git',['rev-parse','HEAD'],{cwd:__dirname,encoding:'utf8'}).trim(),tree:cp.execFileSync('git',['rev-parse','HEAD^{tree}'],{cwd:__dirname,encoding:'utf8'}).trim(),inputMethod:'Playwright delivered keyboard/click/selectOption and fill; no physical device claim',dirty:cp.execFileSync('git',['status','--porcelain'],{cwd:__dirname,encoding:'utf8'}).trim(),sourceSha256:crypto.createHash('sha256').update(html).digest('hex'),node:process.version,os:process.platform,cases:[]};
 const pagesPath='/historical-source-atlas/';
 const hojoPaths=new Set(['/hojo-godaiki/index.html',`${pagesPath}hojo-godaiki/`]);
@@ -136,10 +148,14 @@ async function main(){
     check('batch13 hearsay summary',(await p.locator('#EK-0131').innerText()).includes('伝聞として'),true);
     await observeReference('batch13 EK-0131 → EK-0130 opening','EK-0130',async(observe,click)=>{
      await click(p.locator('.narrative-reference').filter({hasText:'EK-0130'}),'EK-0130');
+     await waitForReferenceArticle(p,'EK-0130');
      const visibleIds=await ids(p);
      observe('expected-id-check-observed',{expectedId:'EK-0130',visibleIds,actualUrl:p.url()});
      check('batch13 reference opens opening',visibleIds,['EK-0130']);
      check('batch13 reference fragment',new URL(p.url()).hash,'#EK-0130');
+     const open=await p.locator('#EK-0130').getAttribute('open');
+     observe('expected-detail-observed',{expectedId:'EK-0130',open});
+     check('batch13 reference opening detail open',open,'');
     });
     await p.reload();check('batch13 fragment reload',await p.locator('#EK-0130').getAttribute('open'),'');
     await p.locator('#search').fill('');await p.locator('#year').selectOption('1471');check('batch14 year3 original date',await ids(p),['EK-0132']);await p.locator('#year').selectOption('1477');check('batch14 year9 original date',await ids(p),['EK-0134']);await p.locator('#year').selectOption('all');
@@ -186,6 +202,7 @@ async function main(){
        click(p.locator('.narrative-reference').filter({hasText:'EK-0120'}),'EK-0120'),
      ]);
      observe('domcontentloaded-observed',{actualUrl:p.url()});
+     await waitForReferenceArticle(p,'EK-0120');
      const visibleIds=await ids(p);
      observe('expected-id-check-observed',{expectedId:'EK-0120',visibleIds,actualUrl:p.url()});
      check('quote reference opens independent document',visibleIds,['EK-0120']);
