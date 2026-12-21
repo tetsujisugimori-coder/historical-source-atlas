@@ -30,5 +30,5 @@ for name in ("index.html","research.css","app.js","test-sheet.html","test-sheet.
 files = {p.relative_to(output).as_posix(): {"bytes":p.stat().st_size,
          "sha256":hashlib.sha256(p.read_bytes()).hexdigest()}
          for p in sorted(output.rglob("*")) if p.is_file()}
-manifest = {"head":build("HEAD"),"tree":build("HEAD^{tree}"),"scope":"243 articles, isolated research preview; not a release","files":files}
+manifest = {"head":build("HEAD"),"tree":build("HEAD^{tree}"),"scope":"249 articles, isolated research preview; not a release","files":files}
 (output/"manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2)+"\n",encoding="utf-8")
