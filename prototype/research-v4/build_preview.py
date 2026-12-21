@@ -23,6 +23,6 @@ for n in ("date-coverage.json","coverage.json","study-data.js","coverage.csv"):
  q=here/n
  if q.is_file():shutil.copyfile(q,research/n)
 subprocess.run([sys.executable,str(here/"stamp-test-sheet.py"),str(research/"test-sheet.html"),head,tree],check=True)
-manifest=dict(repository="tetsujisugimori-coder/historical-source-atlas",head=head,tree=tree,version="atlas-research-v4",scope="243 publicly available articles; private preview (not a release)")
+manifest=dict(repository="tetsujisugimori-coder/historical-source-atlas",head=head,tree=tree,version="atlas-research-v4",scope="249 publicly available articles; private preview (not a release)")
 manifest["files"]={p.relative_to(output).as_posix():{"bytes":p.stat().st_size,"sha256":hashlib.sha256(p.read_bytes()).hexdigest()} for p in sorted(output.rglob("*")) if p.is_file()}
 (output/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf8")

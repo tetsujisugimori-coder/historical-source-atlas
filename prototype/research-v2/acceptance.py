@@ -21,9 +21,18 @@ try:
      hits=page.locator("#results [data-id]")
      cases=[]
      page.goto(url)
-     expect(hits).to_have_count(243)
-     assert page.locator('#results [data-id="HG-0052"]').count()==0
-     cases.append("published-scope")
+     expect(hits).to_have_count(249)
+     assert set(hits.evaluate_all("(xs)=>xs.map(x=>x.dataset.id)"))==set([f"EK-{i:04d}" for i in range(1,193)]+[f"HG-{i:04d}" for i in range(1,58)])
+     assert page.locator('#results [data-id="HG-0058"]').count()==0
+     for n in range(52,58):
+      slug=f"HG-{n:04d}"; page.goto(url+"?q="+slug)
+      expect(hits).to_have_count(1)
+      expect(hits.first).to_have_attribute("data-id",slug)
+      expect(hits.first.locator("a").first).to_have_attribute("href","../hojo-godaiki/#"+slug)
+      expect(hits.first.get_by_text("固定翻刻の節へ")).to_have_attribute("href",re.compile("oldid=214098"))
+     page.goto(url+"?q=HG-0058")
+     expect(hits).to_have_count(0)
+     cases.append("published-scope-and-volume10-6-positive-1-negative")
      page.goto(url+"?q=EK-0130&work=EIKYOUKI")
      expect(hits).to_have_count(1)
      expect(hits.first).to_have_attribute("data-id","EK-0130")
@@ -87,6 +96,9 @@ try:
      expect(hits).to_have_count(1)
      page.screenshot(path=str(photos/f"{name}-{width}.png"),full_page=True)
      page.goto(url+"test-sheet.html")
+     page.evaluate("""localStorage.setItem("atlas-research-v2-test-sheet", JSON.stringify({schema:1,device:"old243",results:[{id:"基本 01",status:"PASS",note:"old243"}]}))""")
+     page.reload()
+     expect(page.get_by_label("基本 01 判定")).to_have_value("NOT_TESTED")
      page.get_by_label("基本 01 判定").select_option("PASS")
      page.get_by_label("基本 01 観察").fill("合成テスト・実機合格ではない")
      page.get_by_role("button",name="このブラウザーへ保存").click()

@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const checks = [
-    ["基本 01","初期表示と複数条件","243件表示後、城郭名「古河城」で検索。該当記事が表示され、アドレスにも条件が残る。"],
+    ["基本 01","初期表示と複数条件","249件表示後、城郭名「古河城」で検索。該当記事が表示され、アドレスにも条件が残る。"],
     ["基本 02","記事と検索への復帰","記事を開きSafariの戻るを操作。条件・結果・元の閲覧位置に戻る。"],
     ["基本 03","比較と直接リンク","比較に2件を選び、見出し・編集要約・固定翻刻リンクが左右または上下に出る。URLを開き直すと選択を再現する。"],
     ["追加 04","年代と未確定","年表で天文六年夏は暦日に換算されず、年代未確定を独立して閲覧できる。"],
@@ -19,11 +19,11 @@
     box.append(node("legend",id+" · "+title),node("p",expect),result,note);
     form.append(box);return {id,result,note};
   });
-  const device=document.querySelector("#device"), key="atlas-research-v2-test-sheet";
-  const snapshot=()=>({schema:1,device:device.value,results:rows.map(({id,result,note})=>({id,status:result.value,note:note.value}))});
+  const device=document.querySelector("#device"), key="atlas-research-v2-249-test-sheet";
+  const snapshot=()=>({schema:1,corpus:249,device:device.value,results:rows.map(({id,result,note})=>({id,status:result.value,note:note.value}))});
   try {
     const saved=JSON.parse(localStorage.getItem(key)??"null");
-    if(saved?.schema===1&&Array.isArray(saved.results)){
+    if(saved?.schema===1&&saved.corpus===249&&Array.isArray(saved.results)){
       if(typeof saved.device==="string")device.value=saved.device.slice(0,150);
       for(const row of rows){
         const item=saved.results.find(entry=>entry?.id===row.id);if(!item)continue;

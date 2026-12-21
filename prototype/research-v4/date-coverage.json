@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "scope_note": "公開中243件。確認済みは記事全体の年代表現の照合を指す。特に原文の一部だけを見た場合は部分確認。",
+  "scope_note": "公開中249件。確認済みは記事全体の年代表現の照合を指す。特に原文の一部だけを見た場合は部分確認。",
   "rows": [
     {
       "id": "EK-0001",
@@ -3304,6 +3304,78 @@
       "representativeYear": null,
       "legacyDate": "北条氏直と里見義頼の対立期（冒頭の船軍。年月日の明記なし）、元暦二年（後段で引く赤間が関の源平の戦い）。江戸川につないだ兵船の呼称をめぐる応酬も年月日不明。",
       "fixedSource": "https://ja.wikisource.org/w/index.php?oldid=214097&title=北条五代記/巻第九#九-四",
+      "indexedItems": 0,
+      "displayOnlyItems": 0,
+      "recordedItems": [],
+      "themes": [],
+      "reason": "今回未照合"
+    },
+    {
+      "id": "HG-0052",
+      "status": "UNCHECKED",
+      "representativeYear": null,
+      "legacyDate": "建久五年八月朔日（『吾妻鏡』を引く頼朝の三崎渡御）、永禄八暦弥生上旬（氏康の花見）、天正四年の比ほひ（三官が氏政の虎の印判を得て渡航）、戊寅七月二日（黒船の三崎着岸）。ほか複数の時期を含む。",
+      "fixedSource": "https://ja.wikisource.org/w/index.php?oldid=214098&title=北条五代記/巻第十#十-一",
+      "indexedItems": 0,
+      "displayOnlyItems": 0,
+      "recordedItems": [],
+      "themes": [],
+      "reason": "今回未照合"
+    },
+    {
+      "id": "HG-0053",
+      "status": "UNCHECKED",
+      "representativeYear": null,
+      "legacyDate": "天正十年夏の比ほひ（光秀をめぐる前段）、天正十八年三月（山中城と関東出兵の段）。後段の個別叙述へ前段の年代を適用しない。",
+      "fixedSource": "https://ja.wikisource.org/w/index.php?oldid=214098&title=北条五代記/巻第十#十-二",
+      "indexedItems": 0,
+      "displayOnlyItems": 0,
+      "recordedItems": [],
+      "themes": [],
+      "reason": "今回未照合"
+    },
+    {
+      "id": "HG-0054",
+      "status": "UNCHECKED",
+      "representativeYear": null,
+      "legacyDate": "節頭に明記なし。前後の叙述は天正十八年の小田原籠城に関するが、本節は代表年月日を付与しない。",
+      "fixedSource": "https://ja.wikisource.org/w/index.php?oldid=214098&title=北条五代記/巻第十#十-三",
+      "indexedItems": 0,
+      "displayOnlyItems": 0,
+      "recordedItems": [],
+      "themes": [],
+      "reason": "今回未照合"
+    },
+    {
+      "id": "HG-0055",
+      "status": "UNCHECKED",
+      "representativeYear": null,
+      "legacyDate": "六月廿五日（小田原籠城中の叙述、年は前後関係）。底本表記と校訂注は別に保持。",
+      "fixedSource": "https://ja.wikisource.org/w/index.php?oldid=214098&title=北条五代記/巻第十#十-四",
+      "indexedItems": 0,
+      "displayOnlyItems": 0,
+      "recordedItems": [],
+      "themes": [],
+      "reason": "今回未照合"
+    },
+    {
+      "id": "HG-0056",
+      "status": "UNCHECKED",
+      "representativeYear": null,
+      "legacyDate": "天正八年冬（笠原と氏直の関係をめぐる前段）、天正十年三月（後続の叙述）、六月十五日（別の計画の叙述）。",
+      "fixedSource": "https://ja.wikisource.org/w/index.php?oldid=214098&title=北条五代記/巻第十#十-五",
+      "indexedItems": 0,
+      "displayOnlyItems": 0,
+      "recordedItems": [],
+      "themes": [],
+      "reason": "今回未照合"
+    },
+    {
+      "id": "HG-0057",
+      "status": "UNCHECKED",
+      "representativeYear": null,
+      "legacyDate": "七月六日・十一日（氏直降伏をめぐる叙述とその後）、文録元年十一月四日（氏直の死とする本文表記。史実・暦換算は未確認）。",
+      "fixedSource": "https://ja.wikisource.org/w/index.php?oldid=214098&title=北条五代記/巻第十#十-六",
       "indexedItems": 0,
       "displayOnlyItems": 0,
       "recordedItems": [],
