@@ -1,5 +1,6 @@
 """Build a separate multi-work SQLite snapshot without editing the Eikyouki files."""
 from __future__ import annotations
+import hashlib
 import json
 import os
 import sqlite3
@@ -24,6 +25,7 @@ VOLUMES = (
     (7, "巻第七", "七", "一二三四五", 214091),
     (8, "巻第八", "八", "一二三四五六", 214096),
     (9, "巻第九", "九", "一二三四", 214097),
+    (10, "巻第十", "十", "一二三四五六", 214098),
 )
 # Only these two spellings were checked against the printed pages.
 NDL_SPELLINGS = {
@@ -64,6 +66,7 @@ def validate(hojo, eik, persons):
             sections.append((chapter_id, source_url))
     if [r["id"] for r in new] != [f"HG-{i:04d}" for i in range(1, len(sections) + 1)]:
         raise ValueError("ordered, non-colliding HG article IDs required")
+    volume10_hashes = read_json(HERE / "vol10_text_sha256.json") if "巻第十" in additional_volumes else {}
     expected_fields = set(old[0])
     for i, (r, (chapter_id, source_url)) in enumerate(zip(new, sections), 1):
         if set(r) != expected_fields or r["source_order"] != i or r["work_id"] != "HOJO-GODAIKI":
@@ -73,7 +76,13 @@ def validate(hojo, eik, persons):
         page, marker, anchor = r["source_url"].partition("#")
         if page + marker + unquote(anchor) != source_url:
             raise ValueError("wrong chapter navigation anchor")
-        if r["full_original_text"] is not None or r["date_precision"] != "unknown":
+        if chapter_id.startswith("HG-V10-"):
+            body = r["full_original_text"]
+            if not isinstance(body, str) or hashlib.sha256(body.encode()).hexdigest() != volume10_hashes.get(r["id"]):
+                raise ValueError("volume 10 transcript mismatch")
+        elif r["full_original_text"] is not None:
+            raise ValueError("uncertified original text")
+        if r["date_precision"] != "unknown":
             raise ValueError("uncertified original text/date")
         if r["date_conversion_status"] != "unresolved" or any(r[f] is not None for f in
             ("western_year","era","era_year","lunar_month","lunar_day","lunar_is_leap","julian_start","julian_end","gregorian_start","gregorian_end","research_date_start","research_date_end")):
@@ -127,7 +136,7 @@ def build(destination=DB, hojo=None, persons=None):
         con = sqlite3.connect(temp)
         con.executescript(SCHEMA)
         con.execute("INSERT INTO works VALUES (?,?,?,?,?)",("EIKYOUKI","永享記","不詳","軍記物語","既存192記事・原文と付随情報は元JSONを参照"))
-        con.execute("INSERT INTO works VALUES (?,?,?,?,?)",("HOJO-GODAIKI","北条五代記","三浦茂正（三浦浄心）","仮名草子",f"{len(new)}節、全文未収録、史実未認定"))
+        con.execute("INSERT INTO works VALUES (?,?,?,?,?)",("HOJO-GODAIKI","北条五代記","三浦茂正（三浦浄心）","仮名草子",f"{len(new)}節、巻第十は固定翻刻収録、史実未認定"))
         con.execute("INSERT INTO editions VALUES (?,?,?,?,?)",("SHISEKI-SHURAN-12-WIKISOURCE","EIKYOUKI",eik["metadata"]["edition"],eik["metadata"]["base_url"],eik["metadata"]["transcription_note"]))
         con.execute("INSERT INTO editions VALUES (?,?,?,?,?)",("HAKUBUNKAN-1899-WIKISOURCE","HOJO-GODAIKI",hojo["metadata"]["edition"],hojo["metadata"]["base_url"],hojo["metadata"]["transcription_policy"]))
         chapters = {}

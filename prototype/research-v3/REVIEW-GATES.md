@@ -1,5 +1,5 @@
 # Review gate: formal CI and use
-Only the published 243 article records are searchable. Main content, workflows and deployment are not changed. This is not an acceptance or public release.
+Old fixed preview evidence covered 243 published records only. This compatibility candidate covers the 249 published records of main c538a505 (the six volume X articles added without representative dates). Main content, workflows and deployment are not changed. This is not an acceptance or public release.
 - Separate PR branches: #78 volume X; #84 research prototype v2; #83 source ledger v1; new standalone branches for viewer, Yamanaka evidence, synthetic translation.
 - Date scope: representative dates, source references within the article, and remembrance/tradition have separate roles; calendar converted days are not asserted. Year-span searching excludes unanchored relative terms. Display and full independent historical verification are different.
 - Theme scope: manual, term candidate, verified textual reference, automatic-candidate-only are distinct. A source reference confirms text occurrence, not historical truth.
