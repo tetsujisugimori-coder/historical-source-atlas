@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas 実機試験票</title><link rel="stylesheet" href="research.css">
+<header><nav><a href="./">横断閲覧へ戻る</a></nav><h1>実機試験票</h1><p>手動記録。自動試験や合格証明ではありません。</p></header>
+<main><p>端末やブラウザーによりブラウザー内に記録が残らないことがあります。再起動前に下の「控えを表示」を使い、必要な範囲だけ共有・保存してください。</p>
+<label>端末・ブラウザー・向き（任意）<input id="device" maxlength="150"></label>
+<form id="sheet"></form>
+<p><button id="save" type="button">このブラウザーへ保存</button> <button id="export" type="button">控えを表示</button></p>
+<p role="status" id="state"></p><label class="test-row" for="record">確認結果の控え（コピー可）<textarea readonly id="record" rows="10"></textarea></label>
+</main><script src="test-sheet.js" defer></script></html>

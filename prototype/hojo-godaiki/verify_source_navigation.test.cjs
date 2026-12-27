@@ -34,23 +34,23 @@ test("limited and full runs reject a failed click with accurate counts", async t
   await assert.rejects(checkSections(selectRecords(records, onlyId), onlyId, check),
     /FAIL limited: 0\/1 passed, 1 attempted/);
   await assert.rejects(checkSections(records, undefined, check),
-    /FAIL full: 50\/51 passed, 51 attempted/);
+    /FAIL full: 56\/57 passed, 57 attempted/);
   assert.equal(console.error.mock.callCount(), 2);
 });
 
 test("duplicate IDs and incomplete full runs cannot pass", async () => {
   const duplicate = [...records.slice(0, -1), records[0]];
-  assert.throws(() => selectRecords(duplicate), /exactly 51 ordered Hojo articles/);
+  assert.throws(() => selectRecords(duplicate), /exactly 57 ordered Hojo articles/);
   await assert.rejects(checkSections(duplicate, undefined, async () => {}),
     /unexpected or duplicate section check: HG-0001/);
   await assert.rejects(checkSections(records.slice(0, -1), undefined, async () => {}),
-    /FAIL full: 50\/51 passed, 50 attempted/);
+    /FAIL full: 56\/57 passed, 56 attempted/);
 });
 
-test("full mode reports 51/51 after visiting all nine volumes", async () => {
+test("full mode reports 57/57 after visiting all ten volumes", async () => {
   const visited = [];
   const summary = await checkSections(selectRecords(records), undefined,
     async record => { visited.push(record.id); });
   assert.deepEqual(visited, records.map(record => record.id));
-  assert.equal(summary, "PASS full: 51/51 passed, 51 attempted in Chromium");
+  assert.equal(summary, "PASS full: 57/57 passed, 57 attempted in Chromium");
 });
