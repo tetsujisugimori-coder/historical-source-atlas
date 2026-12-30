@@ -1,0 +1,22 @@
+test_correction_needs_separate_approval (__main__.SyntheticContract.test_correction_needs_separate_approval) ... ok
+test_deleted_review (__main__.SyntheticContract.test_deleted_review) ... ok
+test_edit_fork (__main__.SyntheticContract.test_edit_fork) ... ok
+test_editor_cannot_approve (__main__.SyntheticContract.test_editor_cannot_approve) ... ok
+test_external_checkpoint_required (__main__.SyntheticContract.test_external_checkpoint_required) ... ok
+test_invalid_numeric (__main__.SyntheticContract.test_invalid_numeric) ... ok
+test_leaf_mutation (__main__.SyntheticContract.test_leaf_mutation) ... ok
+test_nested_escape_duplicate (__main__.SyntheticContract.test_nested_escape_duplicate) ... ok
+test_paired_forgery_full_rechain (__main__.SyntheticContract.test_paired_forgery_full_rechain) ... ok
+test_revoke_does_not_delete (__main__.SyntheticContract.test_revoke_does_not_delete) ... ok
+test_revoke_other_actor (__main__.SyntheticContract.test_revoke_other_actor) ... ok
+test_roundtrip (__main__.SyntheticContract.test_roundtrip) ... ok
+test_separate_layers (__main__.SyntheticContract.test_separate_layers) ... ok
+test_top_duplicate_key (__main__.SyntheticContract.test_top_duplicate_key) ... ok
+test_two_asynchronous_writers (__main__.SyntheticContract.test_two_asynchronous_writers) ... ok
+test_wrong_order (__main__.SyntheticContract.test_wrong_order) ... ok
+test_wrong_source_anchor (__main__.SyntheticContract.test_wrong_source_anchor) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests
+
+OK
